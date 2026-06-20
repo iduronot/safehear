@@ -1,0 +1,73 @@
+<%
+  title = 'Hasil Survei Pekerja';
+  activePage = 'survei-hasil';
+  const katLabel = { bulanan:'Bulanan', triwulan:'Triwulan', semesteran:'Semesteran', tahunan:'Tahunan', khusus:'Khusus' };
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-chart-bar"></i> Hasil Survei Pekerja</h1>
+    <p>Total pekerja terdaftar: <strong>${total_pekerja}</strong> akun &nbsp;·&nbsp; Menampilkan <strong>${hasil.length}</strong> pengisian</p>
+  </div>
+  <a href="/admin/survei" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kelola Pertanyaan</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-circle-check"></i> ${flash.msg}</div>` : ''}
+
+<!-- Filter Periode -->
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  <span style="font-size:.82rem;font-weight:700;color:#475569"><i class="fas fa-filter"></i> Filter:</span>
+  <a href="/admin/survei-hasil" class="btn ${!periodeId?'btn-primary':'btn-outline'} btn-sm">Semua</a>
+  ${periode.map(p => `
+  <a href="/admin/survei-hasil?periode=${p.id}" class="btn btn-sm ${periodeId==p.id?'btn-primary':'btn-outline'}">
+    ${p.nama}${p.is_active?' <span style="font-size:.65rem;background:#dcfce7;color:#16a34a;padding:1px 6px;border-radius:10px;margin-left:3px;font-weight:700">Aktif</span>':''}
+  </a>`).join('')}
+</div>
+
+<div class="table-card">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nama Pekerja</th>
+        <th>Bagian</th>
+        <th>No. Pekerja</th>
+        <th>Periode Survei</th>
+        <th>Waktu Isi</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    ${hasil.length === 0
+      ? `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:32px">Belum ada survei yang diisi${periodeId?' untuk periode ini':''}</td></tr>`
+      : hasil.map((h, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>
+          <div class="cell-name">${h.nama || '-'}</div>
+          <div class="cell-sub">${h.email}</div>
+        </td>
+        <td>${h.bagian || '-'}</td>
+        <td>${h.nomor_pekerja || '-'}</td>
+        <td>
+          ${h.periode_nama
+            ? `<span class="badge badge-purple">${katLabel[h.periode_kategori]||h.periode_kategori||''}</span>
+               <div class="cell-sub" style="margin-top:3px">${h.periode_nama}</div>`
+            : `<span class="badge badge-gray">—</span>`}
+        </td>
+        <td>
+          <div class="cell-name" style="font-size:.82rem">${new Date(h.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</div>
+          <div class="cell-sub">${new Date(h.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB</div>
+        </td>
+        <td>
+          <div class="table-actions">
+            <a href="/admin/survei-hasil/${h.id}" class="btn-action btn-edit" title="Lihat Detail"><i class="fas fa-eye"></i></a>
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+`;
+%>
+<%- include('../partials/layout') %>

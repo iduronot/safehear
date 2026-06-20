@@ -1,0 +1,80 @@
+<%
+  pageTitle  = 'Data Diri';
+  activePage = 'profil';
+  const p = profil || {};
+  body = `
+<div class="page-header">
+  <h1><i class="fas fa-user-edit" style="color:#2563eb"></i> Data Diri</h1>
+  <p>Lengkapi informasi berikut agar dapat mengisi survei keselamatan kerja.</p>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type==='error'?'error':'success'}"><i class="fas fa-${flash.type==='error'?'circle-exclamation':'circle-check'}"></i> ${flash.msg}</div>` : ''}
+
+<div class="card">
+  <form action="/pekerja/profil" method="POST">
+
+    <!-- Header akun Google -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #e5e7eb">
+      ${foto ? `<img src="${foto}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #dbeafe" alt="foto">` :
+               `<div style="width:64px;height:64px;border-radius:50%;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:1.5rem"><i class="fas fa-user"></i></div>`}
+      <div style="flex:1">
+        <div style="font-size:.78rem;color:#6b7280;margin-bottom:3px">Akun Google</div>
+        <div style="font-weight:700;color:#111827;font-size:1rem">${email}</div>
+        ${p.nomor_pekerja ? `<div style="margin-top:4px"><span style="font-size:.75rem;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px"><i class="fas fa-id-badge"></i> ${p.nomor_pekerja}</span></div>` : '<div style="font-size:.78rem;color:#9ca3af;margin-top:3px">Nomor pekerja akan digenerate otomatis saat simpan</div>'}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama Lengkap <span class="req">*</span></label>
+        <input type="text" name="nama" value="${nama || ''}" placeholder="Nama sesuai KTP" required>
+      </div>
+      <div class="form-group">
+        <label>Nama Perusahaan <span class="req">*</span></label>
+        <input type="text" name="nama_perusahaan" value="${p.nama_perusahaan||''}" placeholder="Nama perusahaan tempat bekerja" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Bagian / Departemen <span class="req">*</span></label>
+        <select name="bagian" required>
+          <option value="">-- Pilih Bagian --</option>
+          ${['Produksi','Finishing','Pencelupan','Maintenance','Gudang','Quality Control','HRD','Keamanan','Lainnya'].map(b=>`<option value="${b}" ${p.bagian===b?'selected':''}>${b}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jabatan <span class="req">*</span></label>
+        <input type="text" name="jabatan" value="${p.jabatan||''}" placeholder="Contoh: Operator Mesin" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Lama Bekerja</label>
+        <select name="lama_kerja">
+          <option value="">-- Pilih --</option>
+          ${['Kurang dari 1 tahun','1 - 2 tahun','3 - 5 tahun','6 - 10 tahun','Lebih dari 10 tahun'].map(l=>`<option value="${l}" ${p.lama_kerja===l?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Nomor Telepon</label>
+        <input type="text" name="telepon" value="${p.telepon||''}" placeholder="Opsional">
+      </div>
+    </div>
+
+    <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:14px 16px;font-size:.84rem;color:#15803d;margin-bottom:24px;display:flex;gap:10px">
+      <i class="fas fa-shield-check" style="margin-top:2px;flex-shrink:0"></i>
+      <span>Data diri Anda bersifat rahasia dan hanya digunakan untuk keperluan program K3 internal perusahaan.</span>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Data Diri</button>
+      <a href="/pekerja/dashboard" class="btn btn-gray">Batal</a>
+    </div>
+
+  </form>
+</div>
+`;
+%>
+<%- include('partials/layout') %>

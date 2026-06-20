@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin — SafeHear</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <i class="fas fa-shield-halved"></i>
+        <span>Safe<strong>Hear</strong></span>
+      </div>
+      <h2>Admin Panel</h2>
+      <p>Masuk untuk mengelola konten website</p>
+
+      <% if(flash && flash.msg) { %>
+        <div class="alert alert-<%= flash.type %>">
+          <i class="fas fa-<%= flash.type==='error'?'circle-exclamation':'circle-check' %>"></i>
+          <%= flash.msg %>
+        </div>
+      <% } %>
+
+      <form action="/admin/login" method="POST">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Username</label>
+          <input type="text" name="username" placeholder="Username admin" required autofocus>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="input-with-toggle">
+            <input type="password" name="password" id="passInput" placeholder="Password" required>
+            <button type="button" onclick="togglePass()"><i class="fas fa-eye" id="passIcon"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-right-to-bracket"></i> Masuk
+        </button>
+      </form>
+
+    </div>
+  </div>
+  <script>
+    function togglePass(){
+      const i=document.getElementById('passInput');
+      const ic=document.getElementById('passIcon');
+      i.type=i.type==='password'?'text':'password';
+      ic.className=i.type==='password'?'fas fa-eye':'fas fa-eye-slash';
+    }
+  </script>
+</body>
+</html>

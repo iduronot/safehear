@@ -1,0 +1,164 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#a855f7 0%,#7c3aed 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-clipboard-check"></i> Self-Assessment</span>
+      <h1>Cek Diri Anda</h1>
+      <p>Jawab pertanyaan singkat ini untuk mengetahui seberapa patuh Anda dalam menggunakan earplug dan dapatkan rekomendasi personal.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="quiz-container">
+
+      <div id="quizSection">
+        <div class="quiz-progress">
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+          <span id="progressLabel">0 / <%= pertanyaan.length %> pertanyaan</span>
+        </div>
+
+        <form id="quizForm">
+          <div class="questions-list">
+            <% pertanyaan.forEach(function(p, idx) { %>
+            <div class="question-item" data-q="<%= idx+1 %>">
+              <div class="q-num">Pertanyaan <%= p.nomor %></div>
+              <h3><%= p.pertanyaan %></h3>
+              <div class="q-options">
+                <% const opsi = [
+                  {teks: p.opsi_1, nilai: p.nilai_1},
+                  {teks: p.opsi_2, nilai: p.nilai_2},
+                  {teks: p.opsi_3, nilai: p.nilai_3},
+                  {teks: p.opsi_4, nilai: p.nilai_4}
+                ]; %>
+                <% opsi.forEach(function(o) { %>
+                <label class="q-option">
+                  <input type="radio" name="q<%= p.id %>" value="<%= o.nilai %>">
+                  <span><%= o.teks %></span>
+                </label>
+                <% }); %>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+
+          <div class="quiz-submit">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
+              <i class="fas fa-chart-bar"></i> Lihat Hasil Saya
+            </button>
+            <p class="quiz-note">* Semua jawaban bersifat anonim dan hanya untuk keperluan edukasi</p>
+          </div>
+        </form>
+      </div>
+
+      <div id="resultSection" style="display:none">
+        <div class="result-card" id="resultCard">
+          <div class="result-header" id="resultHeader">
+            <div class="result-icon" id="resultIcon"></div>
+            <div class="result-score-wrap">
+              <div class="result-score" id="resultScore">0</div>
+              <div class="result-score-max">/ <span id="maxScore"><%= pertanyaan.length * 4 %></span></div>
+            </div>
+            <h2 id="resultTitle">Hasil Anda</h2>
+            <p id="resultSubtitle"></p>
+          </div>
+          <div class="result-body">
+            <div class="result-meter">
+              <div class="result-meter-bar"><div class="result-meter-fill" id="resultMeterFill"></div></div>
+              <div class="result-meter-labels"><span>Perlu Peningkatan</span><span>Cukup Baik</span><span>Sangat Patuh</span></div>
+            </div>
+            <div class="recommendations" id="recommendations"></div>
+            <div class="result-actions">
+              <a href="/cara-pakai" class="btn btn-primary"><i class="fas fa-list-check"></i> Pelajari Cara Pakai</a>
+              <a href="/pengingat" class="btn btn-outline"><i class="fas fa-bell"></i> Aktifkan Pengingat</a>
+              <button onclick="retakeQuiz()" class="btn btn-ghost"><i class="fas fa-redo"></i> Ulangi Kuesioner</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+const totalQ = <%= pertanyaan.length %>;
+const maxScore = <%= pertanyaan.length * 4 %>;
+const form = document.getElementById('quizForm');
+const submitBtn = document.getElementById('submitBtn');
+const inputs = form.querySelectorAll('input[type="radio"]');
+let answered = new Set();
+
+inputs.forEach(input => {
+  input.addEventListener('change', () => {
+    answered.add(input.name);
+    const pct = (answered.size / totalQ) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = answered.size + ' / ' + totalQ + ' pertanyaan';
+    submitBtn.disabled = answered.size < totalQ;
+    const group = input.closest('.q-options');
+    group.querySelectorAll('.q-option').forEach(o => o.classList.remove('selected'));
+    input.closest('.q-option').classList.add('selected');
+  });
+});
+
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+  let total = 0;
+  inputs.forEach(i => { if(i.checked) total += parseInt(i.value); });
+  showResult(total);
+});
+
+function showResult(score) {
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'block';
+  document.getElementById('resultScore').textContent = score;
+  const pct = (score / maxScore) * 100;
+  document.getElementById('resultMeterFill').style.width = pct + '%';
+
+  let title, subtitle, icon, color, recs;
+  const threshold1 = maxScore * 0.5;
+  const threshold2 = maxScore * 0.75;
+
+  if (score <= threshold1) {
+    title = 'Perlu Peningkatan Segera'; subtitle = 'Tingkat kepatuhan Anda masih rendah.'; icon = '⚠️'; color = '#ef4444';
+    document.getElementById('resultMeterFill').style.background = '#ef4444';
+    document.getElementById('resultHeader').style.background = 'linear-gradient(135deg,#ef4444,#dc2626)';
+    recs = ['Pelajari kembali dampak kebisingan — risiko tuli permanen sangat nyata','Ikuti panduan cara pakai earplug yang benar step-by-step','Aktifkan pengingat harian agar tidak lupa menggunakan earplug'];
+  } else if (score <= threshold2) {
+    title = 'Cukup Baik, Terus Tingkatkan!'; subtitle = 'Anda sudah memiliki kesadaran yang cukup.'; icon = '👍'; color = '#f97316';
+    document.getElementById('resultMeterFill').style.background = '#f97316';
+    document.getElementById('resultHeader').style.background = 'linear-gradient(135deg,#f97316,#ea580c)';
+    recs = ['Tingkatkan konsistensi — usahakan selalu pakai earplug tanpa pengecualian','Pastikan earplug terpasang dengan benar untuk perlindungan optimal','Ganti earplug foam setiap hari untuk menjaga kebersihan dan efektivitas'];
+  } else {
+    title = 'Sangat Patuh — Luar Biasa!'; subtitle = 'Anda menunjukkan kepatuhan yang sangat baik!'; icon = '🏆'; color = '#22c55e';
+    document.getElementById('resultMeterFill').style.background = '#22c55e';
+    document.getElementById('resultHeader').style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+    recs = ['Pertahankan kebiasaan baik ini — pendengaran Anda terlindungi dengan baik','Jadilah contoh bagi rekan kerja dan dorong mereka untuk ikut menggunakan earplug','Bagikan website ini kepada rekan yang belum menyadari pentingnya earplug'];
+  }
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSubtitle').textContent = subtitle;
+  document.getElementById('recommendations').innerHTML = '<h4>Rekomendasi untuk Anda:</h4>' +
+    recs.map(r => `<div class="rec-item"><i class="fas fa-check-circle" style="color:${color}"></i><p>${r}</p></div>`).join('');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retakeQuiz() {
+  document.getElementById('quizSection').style.display = 'block';
+  document.getElementById('resultSection').style.display = 'none';
+  form.reset(); answered.clear();
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressLabel').textContent = '0 / ' + totalQ + ' pertanyaan';
+  submitBtn.disabled = true;
+  document.querySelectorAll('.q-option').forEach(o => o.classList.remove('selected'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,62 @@
+<%
+  title = 'Video Edukasi';
+  activePage = 'edukasi';
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-play-circle"></i> Video Edukasi</h1>
+    <p>Kelola video edukasi K3 dari YouTube yang ditampilkan ke pekerja.</p>
+  </div>
+  <a href="/admin/edukasi/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Video</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-circle-check"></i> ${flash.msg}</div>` : ''}
+
+<div class="table-card">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Thumbnail</th>
+        <th>Judul Video</th>
+        <th>Kategori</th>
+        <th>Urutan</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    ${rows.length === 0
+      ? `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:32px">Belum ada video edukasi</td></tr>`
+      : rows.map((r, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>
+          <img src="https://img.youtube.com/vi/${r.youtube_id}/mqdefault.jpg"
+               style="width:100px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0"
+               onerror="this.style.display='none'">
+        </td>
+        <td>
+          <div class="cell-name">${r.judul}</div>
+          ${r.deskripsi ? `<div class="cell-sub">${r.deskripsi.substring(0,70)}${r.deskripsi.length>70?'...':''}</div>` : ''}
+          <div class="cell-sub" style="margin-top:4px"><i class="fab fa-youtube" style="color:#dc2626"></i> youtu.be/${r.youtube_id}</div>
+        </td>
+        <td><span class="badge badge-purple">${r.kategori||'Umum'}</span></td>
+        <td style="text-align:center">${r.urutan}</td>
+        <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Nonaktif'}</span></td>
+        <td>
+          <div class="table-actions">
+            <a href="https://www.youtube.com/watch?v=${r.youtube_id}" target="_blank" class="btn-action" style="background:#fef2f2;color:#dc2626" title="Buka di YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="/admin/edukasi/edit/${r.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+            <form method="POST" action="/admin/edukasi/hapus/${r.id}" onsubmit="return confirm('Hapus video ini?')">
+              <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+`;
+%>
+<%- include('../partials/layout') %>

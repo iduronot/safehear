@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%- typeof title !== 'undefined' ? title : 'Admin' %> — SafeHear Admin</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <i class="fas fa-shield-halved"></i>
+      <span>Safe<strong>Hear</strong></span>
+    </div>
+    <span class="sidebar-subtitle">Admin Panel</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group">
+      <span class="nav-group-label">Utama</span>
+      <a href="/admin" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='dashboard' ? 'active':'' %>">
+        <i class="fas fa-gauge-high"></i> Dashboard
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Konten Halaman</span>
+      <a href="/admin/konten" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten' ? 'active':'' %>">
+        <i class="fas fa-file-lines"></i> Teks & Narasi
+      </a>
+      <a href="/admin/db-scale" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='db-scale' ? 'active':'' %>">
+        <i class="fas fa-volume-high"></i> Skala Kebisingan (dB)
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Fitur Interaktif</span>
+      <a href="/admin/cara-pakai" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='cara-pakai' ? 'active':'' %>">
+        <i class="fas fa-list-check"></i> Langkah Cara Pakai
+      </a>
+      <a href="/admin/quiz" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='quiz' ? 'active':'' %>">
+        <i class="fas fa-clipboard-question"></i> Kuesioner Cek Diri
+      </a>
+      <a href="/admin/pengingat" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='pengingat' ? 'active':'' %>">
+        <i class="fas fa-star"></i> Pesan Motivasi
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Survei Pekerja</span>
+      <a href="/admin/survei-periode" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='survei-periode' ? 'active':'' %>">
+        <i class="fas fa-calendar-alt"></i> Periode Survei
+      </a>
+      <a href="/admin/survei" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='survei' ? 'active':'' %>">
+        <i class="fas fa-database"></i> Bank Soal
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Edukasi</span>
+      <a href="/admin/edukasi" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='edukasi' ? 'active':'' %>">
+        <i class="fas fa-play-circle"></i> Video Edukasi
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Konten Dinamis</span>
+      <a href="/admin/testimoni" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='testimoni' ? 'active':'' %>">
+        <i class="fas fa-comments"></i> Testimoni
+      </a>
+      <a href="/admin/sop" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='sop' ? 'active':'' %>">
+        <i class="fas fa-file-contract"></i> SOP Perusahaan
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Akun</span>
+      <a href="/admin/profil" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='profil' ? 'active':'' %>">
+        <i class="fas fa-user-gear"></i> Profil & Password
+      </a>
+      <a href="/admin/logout" class="nav-item nav-logout">
+        <i class="fas fa-right-from-bracket"></i> Keluar
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/" target="_blank" class="sidebar-preview-btn">
+      <i class="fas fa-eye"></i> Lihat Website
+    </a>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="admin-main" id="adminMain">
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="topbar-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="topbar-breadcrumb">
+      <span>SafeHear</span>
+      <i class="fas fa-chevron-right fa-xs"></i>
+      <span><%- typeof title !== 'undefined' ? title : 'Admin' %></span>
+    </div>
+    <div class="topbar-right">
+      <a href="/" target="_blank" class="topbar-btn">
+        <i class="fas fa-arrow-up-right-from-square"></i> Website
+      </a>
+      <div class="topbar-user">
+        <div class="topbar-avatar"><i class="fas fa-user"></i></div>
+        <span><%= admin %></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="admin-content">
+    <%- body %>
+  </main>
+</div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>

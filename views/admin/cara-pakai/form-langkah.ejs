@@ -1,0 +1,39 @@
+<%
+  title = row ? 'Edit Langkah' : 'Tambah Langkah';
+  activePage = 'cara-pakai';
+  const action = row ? `/admin/cara-pakai/langkah/edit/${row.id}` : '/admin/cara-pakai/langkah/tambah';
+  const v = row || {};
+  body = `
+<div class="page-header">
+  <div><h1>${title}</h1></div>
+  <a href="/admin/cara-pakai" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+<div class="form-card">
+  <form action="${action}" method="POST">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nomor Langkah <span class="req">*</span></label>
+        <input type="number" name="nomor" value="${v.nomor||''}" min="1" required>
+      </div>
+      <div class="form-group">
+        <label>Ikon FontAwesome</label>
+        <input type="text" name="ikon" value="${v.ikon||'fas fa-check'}" placeholder="fas fa-check">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Judul Langkah <span class="req">*</span></label>
+      <input type="text" name="judul" value="${v.judul||''}" required>
+    </div>
+    <div class="form-group">
+      <label>Deskripsi <span class="req">*</span></label>
+      <textarea name="deskripsi" rows="4" required>${v.deskripsi||''}</textarea>
+    </div>
+    ${row ? `<div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" ${v.is_active?'checked':''}><span>Aktif</span></label></div>` : ''}
+    <div class="form-actions">
+      <a href="/admin/cara-pakai" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>`;
+%>
+<%- include('../partials/layout') %>

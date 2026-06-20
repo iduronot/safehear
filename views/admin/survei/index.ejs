@@ -1,0 +1,64 @@
+<%
+  title = 'Pertanyaan Survei';
+  activePage = 'survei';
+  const katLabel = { bulanan:'Bulanan', triwulan:'Triwulan', semesteran:'Semesteran', tahunan:'Tahunan', khusus:'Khusus' };
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-database"></i> Bank Soal Survei</h1>
+    <p>Kumpulan pertanyaan yang dapat dipilih saat membuat periode survei baru.</p>
+  </div>
+  <a href="/admin/survei/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Pertanyaan</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-circle-check"></i> ${flash.msg}</div>` : ''}
+
+
+<div class="table-card">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Pertanyaan</th>
+        <th>Tipe</th>
+        <th>Urutan</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    ${pertanyaan.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:32px">Belum ada pertanyaan di bank soal</td></tr>` :
+      pertanyaan.map((p, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td style="max-width:380px">
+          <div class="cell-name" style="white-space:normal">${p.pertanyaan}</div>
+        </td>
+        <td>
+          <span class="badge ${p.tipe==='radio'?'badge-purple':p.tipe==='scale'?'badge-orange':'badge-gray'}">
+            ${p.tipe}
+          </span>
+        </td>
+        <td>${p.urutan}</td>
+        <td><span class="badge ${p.is_active?'badge-green':'badge-gray'}">${p.is_active?'Aktif':'Nonaktif'}</span></td>
+        <td>
+          <div class="table-actions">
+            ${p.jumlah_periode > 0
+              ? `<a href="/admin/survei/detail/${p.id}" class="btn-action btn-edit" title="Lihat Detail"><i class="fas fa-eye"></i></a>
+                 <span class="btn-action" title="Tidak bisa diedit — sudah dipakai ${p.jumlah_periode} periode" style="opacity:.35;cursor:not-allowed"><i class="fas fa-pen"></i></span>
+                 <span class="btn-action btn-delete" title="Tidak bisa dihapus — sudah dipakai ${p.jumlah_periode} periode" style="opacity:.35;cursor:not-allowed"><i class="fas fa-trash"></i></span>`
+              : `<a href="/admin/survei/edit/${p.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+                 <form method="POST" action="/admin/survei/hapus/${p.id}" onsubmit="return confirm('Hapus pertanyaan ini?')">
+                   <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+                 </form>`}
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>
+
+`;
+%>
+<%- include('../partials/layout') %>

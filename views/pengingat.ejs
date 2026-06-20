@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#f43f5e 0%,#e11d48 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-star"></i> Motivasi</span>
+      <h1>Pesan Motivasi K3</h1>
+      <p>Kumpulan pesan motivasi keselamatan kerja untuk menjaga semangat dan kesadaran K3 setiap hari.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <div class="section-header">
+      <h2>Pesan Motivasi Keselamatan</h2>
+    </div>
+
+    <div class="messages-tabs">
+      <button class="msg-tab active" onclick="showTab('positif', this)">
+        <i class="fas fa-sun"></i> Framing Positif (<%= positif.length %>)
+      </button>
+      <button class="msg-tab" onclick="showTab('negatif', this)">
+        <i class="fas fa-triangle-exclamation"></i> Framing Risiko (<%= negatif.length %>)
+      </button>
+    </div>
+
+    <div id="tabPositif" class="messages-grid msg-tab-content">
+      <% positif.forEach(function(m) { %>
+      <div class="message-card msg-positive">
+        <i class="<%= m.ikon %>"></i>
+        <p>"<%= m.pesan %>"</p>
+      </div>
+      <% }); %>
+    </div>
+
+    <div id="tabNegatif" class="messages-grid msg-tab-content" style="display:none">
+      <% negatif.forEach(function(m) { %>
+      <div class="message-card msg-warning">
+        <i class="<%= m.ikon %>"></i>
+        <p>"<%= m.pesan %>"</p>
+      </div>
+      <% }); %>
+    </div>
+
+    <div style="text-align:center;margin-top:40px">
+      <button class="btn btn-primary" onclick="showRandomMessage()">
+        <i class="fas fa-shuffle"></i> Tampilkan Pesan Acak
+      </button>
+      <div id="randomMsg" class="random-message-box" style="display:none"></div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+const allMessages = <%- JSON.stringify(allMsg) %>;
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.msg-tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.msg-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.display = 'grid';
+  btn.classList.add('active');
+}
+
+function showRandomMessage() {
+  const msg = allMessages[Math.floor(Math.random() * allMessages.length)];
+  const el = document.getElementById('randomMsg');
+  el.style.display = 'block';
+  el.innerHTML = `<i class="fas fa-quote-left"></i> <p>${msg}</p>`;
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,46 @@
+<%
+  pageTitle  = 'Riwayat Survei';
+  activePage = 'riwayat';
+  const katColor = { bulanan:'#2563eb', triwulan:'#7c3aed', semesteran:'#0891b2', tahunan:'#16a34a', khusus:'#ea580c' };
+  const katBg    = { bulanan:'#dbeafe', triwulan:'#ede9fe', semesteran:'#cffafe', tahunan:'#dcfce7', khusus:'#fff7ed' };
+  body = `
+<div class="page-header">
+  <h1><i class="fas fa-clock-rotate-left" style="color:#2563eb"></i> Riwayat Survei</h1>
+  <p>Daftar semua survei yang pernah Anda isi.</p>
+</div>
+
+${riwayat.length === 0 ? `
+<div class="card" style="text-align:center;padding:56px 24px">
+  <i class="fas fa-clipboard" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:14px"></i>
+  <h3 style="color:#6b7280;font-weight:500;margin-bottom:8px">Belum ada riwayat survei</h3>
+  <p style="color:#9ca3af;font-size:.85rem;margin-bottom:20px">Mulai isi survei pertama Anda sekarang.</p>
+  <a href="/pekerja/survei" class="btn btn-primary"><i class="fas fa-plus"></i> Lihat Survei Tersedia</a>
+</div>` : `
+<div class="riwayat-list">
+  ${riwayat.map(r => {
+    const kat = r.kategori || 'khusus';
+    const color = katColor[kat] || '#2563eb';
+    const bg    = katBg[kat]   || '#dbeafe';
+    return `
+  <div class="riwayat-item">
+    <div class="riwayat-icon" style="background:${bg};color:${color}"><i class="fas fa-file-lines"></i></div>
+    <div class="riwayat-info">
+      <div class="tanggal">${r.periode_nama || 'Survei K3 #'+r.id}</div>
+      <div class="sub">
+        <i class="fas fa-calendar-alt" style="color:#9ca3af"></i>
+        ${new Date(r.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}
+        · ${new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB
+      </div>
+    </div>
+    <span class="badge" style="background:${bg};color:${color}">${(r.kategori||'khusus').charAt(0).toUpperCase()+(r.kategori||'khusus').slice(1)}</span>
+    <span class="badge badge-green"><i class="fas fa-check"></i> Selesai</span>
+    <a href="/pekerja/riwayat/${r.id}" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i> Lihat</a>
+  </div>`;
+  }).join('')}
+</div>
+<div style="text-align:right;margin-top:16px">
+  <a href="/pekerja/survei" class="btn btn-primary"><i class="fas fa-list"></i> Lihat Survei Tersedia</a>
+</div>`}
+`;
+%>
+<%- include('partials/layout') %>

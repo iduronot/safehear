@@ -1,0 +1,222 @@
+<%- include('partials/header') %>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-ear-deaf"></i> Perlindungan Pendengaran</div>
+    <h1><%= k.hero_judul || 'Lindungi Pendengaran Anda dari Kebisingan Industri' %></h1>
+    <p><%- (k.hero_subjudul || 'Kebisingan di tempat kerja dapat menyebabkan gangguan pendengaran <strong>permanen</strong>. Gunakan earplug setiap hari.') %></p>
+    <div class="hero-actions">
+      <a href="/simulasi" class="btn btn-primary btn-lg"><i class="fas fa-chart-line"></i> Pelajari Risiko</a>
+      <a href="/cara-pakai" class="btn btn-outline btn-lg"><i class="fas fa-play-circle"></i> Cara Pakai Earplug</a>
+    </div>
+    <div class="hero-stats">
+      <% stats.forEach(function(s, i) { %>
+      <% if(i > 0) { %><div class="stat-divider"></div><% } %>
+      <div class="stat-item">
+        <span class="stat-num"><%= s.angka %></span><% if(s.satuan) { %><span class="stat-unit"><%= s.satuan %></span><% } %>
+        <span class="stat-label"><%= s.keterangan %></span>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-float card-1">
+      <i class="fas fa-triangle-exclamation"></i>
+      <span>Zona Bahaya: 95 dB</span>
+    </div>
+    <div class="hero-icon-main">
+      <i class="fas fa-ear-listen"></i>
+    </div>
+    <div class="hero-card-float card-2">
+      <i class="fas fa-shield-check"></i>
+      <span>Terlindungi dengan Earplug</span>
+    </div>
+  </div>
+</section>
+
+<!-- Flow Intervensi -->
+<section class="section flow-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Perjalanan Anda</span>
+      <h2>Alur Perlindungan Pendengaran</h2>
+      <p>Ikuti langkah-langkah ini untuk memaksimalkan perlindungan Anda</p>
+    </div>
+    <div class="flow-steps">
+      <a href="/kebisingan" class="flow-step">
+        <div class="flow-icon" style="background:#EEF2FF;color:#6366f1">
+          <i class="fas fa-book-open"></i>
+        </div>
+        <h4>Kenali Risiko</h4>
+        <p>Pahami bahaya kebisingan</p>
+        <span class="flow-num">01</span>
+      </a>
+      <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+      <a href="/simulasi" class="flow-step">
+        <div class="flow-icon" style="background:#FFF7ED;color:#f97316">
+          <i class="fas fa-chart-bar"></i>
+        </div>
+        <h4>Simulasi Risiko</h4>
+        <p>Lihat dampak nyata</p>
+        <span class="flow-num">02</span>
+      </a>
+      <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+      <a href="/earplug" class="flow-step">
+        <div class="flow-icon" style="background:#F0FDF4;color:#22c55e">
+          <i class="fas fa-headphones"></i>
+        </div>
+        <h4>Kenali Earplug</h4>
+        <p>Manfaat & jenis earplug</p>
+        <span class="flow-num">03</span>
+      </a>
+      <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+      <a href="/cara-pakai" class="flow-step">
+        <div class="flow-icon" style="background:#EFF6FF;color:#3b82f6">
+          <i class="fas fa-list-check"></i>
+        </div>
+        <h4>Cara Pakai</h4>
+        <p>Langkah penggunaan tepat</p>
+        <span class="flow-num">04</span>
+      </a>
+      <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+      <a href="/cek-diri" class="flow-step">
+        <div class="flow-icon" style="background:#FDF4FF;color:#a855f7">
+          <i class="fas fa-clipboard-check"></i>
+        </div>
+        <h4>Cek Diri</h4>
+        <p>Uji tingkat kepatuhan</p>
+        <span class="flow-num">05</span>
+      </a>
+      <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+      <a href="/pengingat" class="flow-step">
+        <div class="flow-icon" style="background:#FFF1F2;color:#f43f5e">
+          <i class="fas fa-star"></i>
+        </div>
+        <h4>Motivasi</h4>
+        <p>Bangun kebiasaan baik</p>
+        <span class="flow-num">06</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Cards Fitur -->
+<section class="section features-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Fitur Utama</span>
+      <h2>Semua yang Anda Butuhkan</h2>
+      <p>Informasi lengkap dan interaktif untuk menjaga kesehatan pendengaran Anda</p>
+    </div>
+    <div class="features-grid">
+      <a href="/kebisingan" class="feature-card">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+          <i class="fas fa-volume-high"></i>
+        </div>
+        <h3>Tentang Kebisingan</h3>
+        <p>Pelajari apa itu kebisingan, dampaknya pada pendengaran, dan risiko khusus di industri tekstil.</p>
+        <span class="feature-link">Pelajari <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="/earplug" class="feature-card">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a)">
+          <i class="fas fa-headphones"></i>
+        </div>
+        <h3>Panduan Earplug</h3>
+        <p>Jenis, manfaat, dan cara memilih earplug yang tepat untuk kondisi kerja Anda.</p>
+        <span class="feature-link">Pelajari <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="/simulasi" class="feature-card">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#f97316,#ef4444)">
+          <i class="fas fa-chart-area"></i>
+        </div>
+        <h3>Simulasi Risiko</h3>
+        <p>Lihat visualisasi dampak kebisingan terhadap pendengaran Anda dari waktu ke waktu.</p>
+        <span class="feature-link">Coba Sekarang <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="/cek-diri" class="feature-card feature-card-highlight">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#a855f7,#7c3aed)">
+          <i class="fas fa-clipboard-check"></i>
+        </div>
+        <h3>Cek Kepatuhan</h3>
+        <p>Isi kuesioner singkat dan dapatkan skor kepatuhan beserta rekomendasi personal untuk Anda.</p>
+        <span class="feature-link">Mulai Kuesioner <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="/pengingat" class="feature-card">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#f43f5e,#e11d48)">
+          <i class="fas fa-star"></i>
+        </div>
+        <h3>Pesan Motivasi</h3>
+        <p>Temukan pesan motivasi K3 untuk menjaga semangat dan kesadaran keselamatan kerja setiap hari.</p>
+        <span class="feature-link">Lihat Motivasi <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="/perusahaan" class="feature-card">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">
+          <i class="fas fa-building"></i>
+        </div>
+        <h3>Untuk Perusahaan</h3>
+        <p>Panduan SOP, peran supervisor, dan sistem monitoring kepatuhan penggunaan earplug.</p>
+        <span class="feature-link">Selengkapnya <i class="fas fa-arrow-right"></i></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Alert Banner -->
+<section class="alert-banner">
+  <div class="container">
+    <div class="alert-content">
+      <i class="fas fa-triangle-exclamation"></i>
+      <div>
+        <strong>Tahukah Anda?</strong>
+        <p>Gangguan pendengaran akibat kebisingan bersifat <u>permanen dan tidak dapat disembuhkan</u>. Satu-satunya cara adalah <strong>pencegahan</strong>.</p>
+      </div>
+      <a href="/simulasi" class="btn btn-white">Lihat Simulasi</a>
+    </div>
+  </div>
+</section>
+
+<!-- Testimoni Singkat -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Testimoni</span>
+      <h2>Kata Mereka yang Sudah Terlindungi</h2>
+    </div>
+    <div class="testimonials-grid">
+      <% testi.forEach(function(t) { %>
+      <div class="testi-card <%= t.is_featured ? 'testi-card-featured' : '' %>">
+        <div class="testi-stars"><%= '★'.repeat(t.rating) + '☆'.repeat(5-t.rating) %></div>
+        <p>"<%= t.pesan.substring(0,140) %>..."</p>
+        <div class="testi-author">
+          <div class="testi-avatar"><%= t.nama.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase() %></div>
+          <div>
+            <strong><%= t.nama %></strong>
+            <span><%= t.jabatan || '' %></span>
+          </div>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <div class="text-center mt-3">
+      <a href="/testimoni" class="btn btn-outline">Lihat Semua Testimoni <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Mulai Lindungi Pendengaran Anda Sekarang</h2>
+      <p>Cek tingkat kepatuhan Anda dan dapatkan rekomendasi personal. Gratis, cepat, dan mudah.</p>
+      <div class="cta-actions">
+        <a href="/cek-diri" class="btn btn-white btn-lg"><i class="fas fa-clipboard-check"></i> Cek Kepatuhan Saya</a>
+        <a href="/cara-pakai" class="btn btn-outline-white btn-lg"><i class="fas fa-play"></i> Pelajari Cara Pakai</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

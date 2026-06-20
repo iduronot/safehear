@@ -1,0 +1,72 @@
+<%
+  title = row ? 'Edit Testimoni' : 'Tambah Testimoni';
+  activePage = 'testimoni';
+  const action = row ? `/admin/testimoni/edit/${row.id}` : '/admin/testimoni/tambah';
+  const v = row || {};
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-${row?'pen':'plus'}"></i> ${title}</h1>
+    <p>${row ? 'Perbarui data testimoni' : 'Tambah testimoni baru'}</p>
+  </div>
+  <a href="/admin/testimoni" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<div class="form-card">
+  <form action="${action}" method="POST">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama <span class="req">*</span></label>
+        <input type="text" name="nama" value="${v.nama||''}" required placeholder="Nama lengkap">
+      </div>
+      <div class="form-group">
+        <label>Jabatan / Peran</label>
+        <input type="text" name="jabatan" value="${v.jabatan||''}" placeholder="Operator Mesin, Supervisor K3, dll.">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Perusahaan / Instansi</label>
+      <input type="text" name="perusahaan" value="${v.perusahaan||''}" placeholder="Nama perusahaan">
+    </div>
+    <div class="form-group">
+      <label>Pesan Testimoni <span class="req">*</span></label>
+      <textarea name="pesan" rows="5" required placeholder="Tuliskan testimoni...">${v.pesan||''}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Rating</label>
+        <select name="rating">
+          ${[5,4,3,2,1].map(n=>`<option value="${n}" ${(v.rating||5)==n?'selected':''}>${'★'.repeat(n)} ${n}/5</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Urutan Tampil</label>
+        <input type="number" name="urutan" value="${v.urutan||0}" min="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" name="is_featured" ${v.is_featured?'checked':''}>
+          <span>Tampilkan sebagai Featured</span>
+        </label>
+      </div>
+      ${row ? `
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" name="is_approved" ${v.is_approved?'checked':''}>
+          <span>Aktif / Ditampilkan</span>
+        </label>
+      </div>` : ''}
+    </div>
+    <div class="form-actions">
+      <a href="/admin/testimoni" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>`;
+%>
+<%- include('../partials/layout') %>

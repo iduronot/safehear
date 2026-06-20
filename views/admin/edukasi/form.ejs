@@ -1,0 +1,131 @@
+<%
+  title = row ? 'Edit Video Edukasi' : 'Tambah Video Edukasi';
+  activePage = 'edukasi';
+  const action = row ? `/admin/edukasi/edit/${row.id}` : '/admin/edukasi/tambah';
+  const v = row || {};
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-${row?'pen':'plus'}"></i> ${title}</h1>
+  </div>
+  <a href="/admin/edukasi" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<div class="form-card">
+  <form action="${action}" method="POST" id="frmEdukasi">
+
+    <div class="form-group">
+      <label>Judul Video <span class="req">*</span></label>
+      <input type="text" name="judul" value="${v.judul||''}" placeholder="Judul video edukasi" required>
+    </div>
+
+    <div class="form-group">
+      <label>Link YouTube <span class="req">*</span>
+        <span style="font-size:.78rem;font-weight:400;color:#6b7280">— paste URL lengkap atau hanya ID video</span>
+      </label>
+      <input type="text" name="youtube_url" id="youtubeInput"
+        value="${v.youtube_id ? 'https://www.youtube.com/watch?v='+v.youtube_id : ''}"
+        placeholder="https://www.youtube.com/watch?v=xxxx atau https://youtu.be/xxxx"
+        oninput="previewYoutube(this.value)" required>
+      <input type="hidden" name="youtube_id" id="youtubeId" value="${v.youtube_id||''}">
+    </div>
+
+    <!-- Preview thumbnail -->
+    <div id="previewWrap" style="margin-bottom:20px;${v.youtube_id?'':'display:none'}">
+      <div style="font-size:.82rem;font-weight:600;color:#475569;margin-bottom:8px">Preview Thumbnail:</div>
+      <div style="display:flex;gap:16px;align-items:flex-start">
+        <img id="previewImg" src="${v.youtube_id?'https://img.youtube.com/vi/'+v.youtube_id+'/mqdefault.jpg':''}"
+             style="width:200px;height:113px;object-fit:cover;border-radius:8px;border:2px solid #e2e8f0">
+        <div>
+          <div id="previewTitle" style="font-size:.85rem;color:#374151;margin-bottom:6px"></div>
+          <a id="previewLink" href="${v.youtube_id?'https://www.youtube.com/watch?v='+v.youtube_id:'#'}" target="_blank"
+             class="btn btn-outline btn-sm" style="${v.youtube_id?'':'display:none'}">
+            <i class="fab fa-youtube" style="color:#dc2626"></i> Buka di YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kategori</label>
+        <select name="kategori">
+          ${['Umum','APD','Kebisingan','Kebakaran','Ergonomi','P3K','Prosedur Kerja'].map(k =>
+            `<option value="${k}" ${(v.kategori||'Umum')===k?'selected':''}>${k}</option>`
+          ).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Urutan Tampil</label>
+        <input type="number" name="urutan" value="${v.urutan||0}" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Deskripsi <span style="color:#9ca3af;font-weight:400">(opsional)</span></label>
+      <textarea name="deskripsi" rows="3" placeholder="Ringkasan singkat isi video">${v.deskripsi||''}</textarea>
+    </div>
+
+    ${row ? `
+    <div class="form-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" ${v.is_active?'checked':''}>
+        <span>Aktif (ditampilkan ke pekerja)</span>
+      </label>
+    </div>` : ''}
+
+    <div class="form-actions">
+      <a href="/admin/edukasi" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+function extractYoutubeId(url) {
+  url = url.trim();
+  // Jika sudah berupa ID (11 karakter alfanumerik/- _)
+  if (/^[a-zA-Z0-9_-]{11}$/.test(url)) return url;
+  const patterns = [
+    /(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/)([a-zA-Z0-9_-]{11})/
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+function previewYoutube(val) {
+  const id = extractYoutubeId(val);
+  const wrap = document.getElementById('previewWrap');
+  const img  = document.getElementById('previewImg');
+  const link = document.getElementById('previewLink');
+  const hiddenId = document.getElementById('youtubeId');
+  if (id) {
+    hiddenId.value = id;
+    img.src = 'https://img.youtube.com/vi/' + id + '/mqdefault.jpg';
+    link.href = 'https://www.youtube.com/watch?v=' + id;
+    link.style.display = 'inline-flex';
+    wrap.style.display = '';
+  } else {
+    hiddenId.value = '';
+    wrap.style.display = 'none';
+  }
+}
+
+// Validasi sebelum submit
+document.getElementById('frmEdukasi').addEventListener('submit', function(e) {
+  if (!document.getElementById('youtubeId').value) {
+    e.preventDefault();
+    alert('Link YouTube tidak valid. Pastikan URL benar.');
+    document.getElementById('youtubeInput').focus();
+  }
+});
+</script>
+`;
+%>
+<%- include('../partials/layout') %>

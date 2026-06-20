@@ -1,0 +1,60 @@
+<%
+  title = 'Detail Jawaban Survei';
+  activePage = 'survei-hasil';
+  const katLabel = { bulanan:'Bulanan', triwulan:'Triwulan', semesteran:'Semesteran', tahunan:'Tahunan', khusus:'Khusus' };
+  const katColor = { bulanan:'#2563eb', triwulan:'#7c3aed', semesteran:'#0891b2', tahunan:'#16a34a', khusus:'#ea580c' };
+  const katBg    = { bulanan:'#dbeafe', triwulan:'#ede9fe', semesteran:'#cffafe', tahunan:'#dcfce7', khusus:'#fff7ed' };
+  const kat = info.periode_kategori || 'khusus';
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-file-lines"></i> Detail Jawaban Survei #${info.id}</h1>
+    <p>Diisi pada: ${new Date(info.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})} pukul ${new Date(info.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</p>
+  </div>
+  <a href="/admin/survei-hasil" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+${info.periode_nama ? `
+<div style="background:${katBg[kat]||'#dbeafe'};border:1.5px solid ${katColor[kat]||'#2563eb'}33;border-radius:10px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+  <i class="fas fa-calendar-alt" style="color:${katColor[kat]||'#2563eb'};font-size:1.1rem"></i>
+  <div>
+    <div style="font-size:.72rem;font-weight:700;color:${katColor[kat]||'#2563eb'};text-transform:uppercase;letter-spacing:.05em">${katLabel[kat]||kat}</div>
+    <div style="font-size:.92rem;font-weight:600;color:#111827">${info.periode_nama}</div>
+  </div>
+</div>` : ''}
+
+<div style="display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start">
+
+  <div class="form-card" style="padding:20px">
+    <div style="text-align:center;margin-bottom:16px">
+      ${info.foto ? `<img src="${info.foto}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #dbeafe;margin-bottom:10px">` :
+        `<div style="width:64px;height:64px;border-radius:50%;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 10px"><i class="fas fa-user"></i></div>`}
+      <div style="font-weight:700;font-size:1rem;color:#111827">${info.nama || '-'}</div>
+      <div style="font-size:.8rem;color:#6b7280;margin-top:2px">${info.email}</div>
+    </div>
+    <div style="font-size:.82rem;display:flex;flex-direction:column;gap:8px;border-top:1px solid #e5e7eb;padding-top:14px">
+      <div><span style="color:#6b7280">No. Pekerja:</span><br><strong>${info.nomor_pekerja||'-'}</strong></div>
+      <div><span style="color:#6b7280">Perusahaan:</span><br><strong>${info.nama_perusahaan||'-'}</strong></div>
+      <div><span style="color:#6b7280">Bagian:</span><br><strong>${info.bagian||'-'}</strong></div>
+      <div><span style="color:#6b7280">Jabatan:</span><br><strong>${info.jabatan||'-'}</strong></div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    ${jawaban.length === 0
+      ? `<div style="text-align:center;padding:32px;color:#9ca3af"><i class="fas fa-inbox" style="font-size:2rem;display:block;margin-bottom:10px"></i>Tidak ada jawaban</div>`
+      : jawaban.map((j, i) => `
+    <div style="margin-bottom:20px;padding-bottom:20px;${i < jawaban.length-1 ? 'border-bottom:1px solid #f3f4f6' : ''}">
+      <div style="font-size:.72rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Pertanyaan ${i+1}</div>
+      <div style="font-size:.92rem;font-weight:600;color:#111827;margin-bottom:8px">${j.pertanyaan}</div>
+      <div style="background:#f0f7ff;border-left:4px solid #2563eb;padding:9px 14px;border-radius:0 8px 8px 0;font-size:.88rem;color:#1e40af">
+        ${j.jawaban || '<span style="color:#9ca3af;font-style:italic">Tidak dijawab</span>'}
+      </div>
+    </div>`).join('')}
+  </div>
+
+</div>
+`;
+%>
+<%- include('../partials/layout') %>

@@ -1,0 +1,44 @@
+<%
+  title = 'Konten Halaman';
+  activePage = 'konten';
+
+  const pageNames = { home:'Home', kebisingan:'Kebisingan', earplug:'Earplug', simulasi:'Simulasi', perusahaan:'Perusahaan' };
+  let formContent = '';
+  Object.entries(grouped).forEach(([page, items]) => {
+    formContent += `
+    <div class="konten-group">
+      <div class="konten-group-header">
+        <i class="fas fa-file-circle-check"></i>
+        Halaman: <strong>${pageNames[page] || page}</strong>
+      </div>
+      ${items.map(item => `
+      <div class="konten-item">
+        <label>${item.label || item.kunci}</label>
+        ${item.tipe === 'textarea' || item.tipe === 'html'
+          ? `<textarea name="k_${item.id}" rows="3">${(item.nilai||'').replace(/</g,'&lt;')}</textarea>`
+          : `<input type="text" name="k_${item.id}" value="${(item.nilai||'').replace(/"/g,'&quot;')}">`
+        }
+      </div>`).join('')}
+    </div>`;
+  });
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-file-lines"></i> Teks & Narasi Halaman</h1>
+    <p>Edit semua teks yang tampil di website SafeHear</p>
+  </div>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-circle-check"></i> ${flash.msg}</div>` : ''}
+
+<form action="/admin/konten/update" method="POST">
+  <div class="konten-form">
+    ${formContent}
+  </div>
+  <div class="form-actions sticky-actions">
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save"></i> Simpan Semua Perubahan</button>
+  </div>
+</form>`;
+%>
+<%- include('../partials/layout') %>

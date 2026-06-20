@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-comments"></i> Cerita Nyata</span>
+      <h1>Testimoni</h1>
+      <p>Kisah nyata dari pekerja dan supervisor yang sudah merasakan manfaat penggunaan earplug secara konsisten.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <div class="testi-full-grid">
+      <% testi.forEach(function(t) { %>
+      <div class="testi-full-card <%= t.is_featured ? 'testi-featured' : '' %>">
+        <% if(t.is_featured) { %>
+        <div class="testi-featured-badge"><i class="fas fa-star"></i> Pilihan Editor</div>
+        <% } %>
+        <div class="testi-full-header">
+          <div class="testi-full-avatar"><%= t.nama.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase() %></div>
+          <div>
+            <strong><%= t.nama %></strong>
+            <span><%= t.jabatan || '' %></span>
+            <div class="testi-stars"><%= '★'.repeat(t.rating) + '☆'.repeat(5-t.rating) %></div>
+          </div>
+        </div>
+        <p>"<%= t.pesan %>"</p>
+        <% if(t.perusahaan) { %>
+        <div class="testi-tag"><i class="fas fa-building"></i> <%= t.perusahaan %></div>
+        <% } %>
+      </div>
+      <% }); %>
+    </div>
+
+    <!-- Form Tambah Testimoni -->
+    <div class="testi-form-section">
+      <h2><i class="fas fa-pen-to-square"></i> Bagikan Cerita Anda</h2>
+      <p>Punya pengalaman positif dengan earplug atau program K3? Berbagi untuk menginspirasi orang lain!</p>
+      <form class="testi-form" onsubmit="submitTesti(event)">
+        <div class="testi-form-row">
+          <div class="form-group">
+            <label>Nama Anda</label>
+            <input type="text" id="testiName" placeholder="Nama lengkap" required>
+          </div>
+          <div class="form-group">
+            <label>Jabatan / Peran</label>
+            <input type="text" id="testiRole" placeholder="Operator, Supervisor, dll.">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Perusahaan / Instansi</label>
+          <input type="text" id="testiCompany" placeholder="Nama perusahaan / lokasi">
+        </div>
+        <div class="form-group">
+          <label>Cerita Anda</label>
+          <textarea id="testiMsg" rows="4" placeholder="Bagikan pengalaman Anda..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="star-rating" id="starRating">
+            <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span>
+            <span data-val="4">★</span><span data-val="5">★</span>
+          </div>
+          <input type="hidden" id="testiRating" value="5">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Kirim Testimoni</button>
+        <div id="testiSuccess" style="display:none" class="testi-sent-msg">
+          <i class="fas fa-circle-check"></i> Terima kasih! Testimoni Anda sedang dalam review.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+let selectedRating = 5;
+document.querySelectorAll('#starRating span').forEach(star => {
+  star.style.color = '#eab308';
+  star.addEventListener('click', function() {
+    selectedRating = parseInt(this.dataset.val);
+    document.getElementById('testiRating').value = selectedRating;
+    document.querySelectorAll('#starRating span').forEach((s, i) => {
+      s.style.color = i < selectedRating ? '#eab308' : '#d1d5db';
+    });
+  });
+  star.addEventListener('mouseover', function() {
+    const val = parseInt(this.dataset.val);
+    document.querySelectorAll('#starRating span').forEach((s, i) => {
+      s.style.color = i < val ? '#eab308' : '#d1d5db';
+    });
+  });
+  star.addEventListener('mouseout', function() {
+    document.querySelectorAll('#starRating span').forEach((s, i) => {
+      s.style.color = i < selectedRating ? '#eab308' : '#d1d5db';
+    });
+  });
+});
+function submitTesti(e) {
+  e.preventDefault();
+  document.getElementById('testiSuccess').style.display = 'flex';
+  e.target.reset();
+}
+</script>
+
+<%- include('partials/footer') %>

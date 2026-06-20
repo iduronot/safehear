@@ -1,0 +1,70 @@
+<%
+  title = 'Detail Bank Soal';
+  activePage = 'survei';
+  const tipeLabel = { radio:'Pilihan Ganda', scale:'Skala 1–5', text:'Isian Teks Bebas' };
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-clipboard-question"></i> Detail Pertanyaan</h1>
+    <p>Pertanyaan ini sudah digunakan oleh periode survei — hanya dapat dilihat.</p>
+  </div>
+  <a href="/admin/survei" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+<div class="form-card">
+
+  <div class="form-group">
+    <label style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Teks Pertanyaan</label>
+    <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:.95rem;color:#111827;line-height:1.6;margin-top:6px">
+      ${row.pertanyaan}
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px">
+    <div class="form-group">
+      <label style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Tipe Jawaban</label>
+      <div style="margin-top:8px">
+        <span class="badge ${row.tipe==='radio'?'badge-purple':row.tipe==='scale'?'badge-orange':'badge-gray'}" style="font-size:.82rem;padding:5px 12px">
+          ${tipeLabel[row.tipe]||row.tipe}
+        </span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Urutan</label>
+      <div style="font-size:1.2rem;font-weight:700;color:#111827;margin-top:8px">${row.urutan}</div>
+    </div>
+    <div class="form-group">
+      <label style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Status</label>
+      <div style="margin-top:8px">
+        <span class="badge ${row.is_active?'badge-green':'badge-gray'}">${row.is_active?'Aktif':'Nonaktif'}</span>
+      </div>
+    </div>
+  </div>
+
+  ${opsi && opsi.length > 0 ? `
+  <div class="form-group" style="margin-top:4px">
+    <label style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Opsi Jawaban</label>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      ${opsi.map((o, i) => `
+      <div style="display:flex;align-items:center;gap:12px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 14px">
+        <div style="width:24px;height:24px;border-radius:6px;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0">${i+1}</div>
+        <div style="flex:1;font-size:.88rem;color:#111827">${o.teks}</div>
+        <div style="font-size:.78rem;color:#64748b;font-weight:600;flex-shrink:0">Nilai: <span style="color:#2563eb;font-weight:700">${o.nilai}</span></div>
+      </div>`).join('')}
+    </div>
+  </div>` : ''}
+
+  <div class="form-group" style="margin-top:16px">
+    <label style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Digunakan di Periode</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+      ${periode.length === 0
+        ? `<span style="font-size:.85rem;color:#94a3b8">-</span>`
+        : periode.map(p => `<span class="badge badge-purple" style="font-size:.8rem;padding:4px 12px">${p.nama}</span>`).join('')}
+    </div>
+  </div>
+
+</div>
+`;
+%>
+<%- include('../partials/layout') %>

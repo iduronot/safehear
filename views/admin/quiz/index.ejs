@@ -1,0 +1,38 @@
+<%
+  title = 'Kuesioner Cek Diri';
+  activePage = 'quiz';
+  const tableRows = rows.map(r=>`
+  <tr>
+    <td><span class="step-badge">${r.nomor}</span></td>
+    <td class="cell-text">${r.pertanyaan}</td>
+    <td>
+      <ul class="options-mini">
+        <li><span class="val-badge">${r.nilai_1}</span> ${r.opsi_1}</li>
+        <li><span class="val-badge">${r.nilai_2}</span> ${r.opsi_2}</li>
+        <li><span class="val-badge">${r.nilai_3}</span> ${r.opsi_3}</li>
+        <li><span class="val-badge">${r.nilai_4}</span> ${r.opsi_4}</li>
+      </ul>
+    </td>
+    <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Off'}</span></td>
+    <td><div class="table-actions">
+      <a href="/admin/quiz/edit/${r.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+      <form action="/admin/quiz/hapus/${r.id}" method="POST" onsubmit="return confirm('Hapus pertanyaan ini?')">
+        <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+      </form>
+    </div></td>
+  </tr>`).join('');
+  body = `
+<div class="page-header">
+  <div><h1><i class="fas fa-clipboard-question"></i> Kuesioner Cek Diri</h1>
+  <p>Total skor maksimal: ${rows.filter(r=>r.is_active).length * 4} (${rows.filter(r=>r.is_active).length} pertanyaan aktif × 4)</p></div>
+  <a href="/admin/quiz/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Pertanyaan</a>
+</div>
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+<div class="table-card">
+  <table class="admin-table">
+    <thead><tr><th>No.</th><th>Pertanyaan</th><th>Pilihan & Nilai</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</div>`;
+%>
+<%- include('../partials/layout') %>

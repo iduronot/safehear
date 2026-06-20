@@ -1,0 +1,61 @@
+<%
+  title = row ? 'Edit Skala dB' : 'Tambah Skala dB';
+  activePage = 'db-scale';
+  const action = row ? `/admin/db-scale/edit/${row.id}` : '/admin/db-scale/tambah';
+  const v = row || { warna:'#22c55e', status:'safe', lebar_persen:50 };
+  body = `
+<div class="page-header">
+  <div><h1>${title}</h1></div>
+  <a href="/admin/db-scale" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+<div class="form-card">
+  <form action="${action}" method="POST">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nilai dB <span class="req">*</span></label>
+        <input type="number" name="nilai_db" value="${v.nilai_db||''}" required>
+      </div>
+      <div class="form-group">
+        <label>Status Bahaya <span class="req">*</span></label>
+        <select name="status">
+          <option value="safe" ${v.status==='safe'?'selected':''}>Aman</option>
+          <option value="warn" ${v.status==='warn'?'selected':''}>Batas Aman</option>
+          <option value="danger" ${v.status==='danger'?'selected':''}>Berbahaya</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Deskripsi <span class="req">*</span></label>
+      <input type="text" name="deskripsi" value="${v.deskripsi||''}" required placeholder="Contoh: Mesin tekstil, gergaji">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Warna Bar</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="color" name="warna" value="${v.warna||'#22c55e'}" style="width:48px;height:40px;border-radius:8px;border:2px solid #e2e8f0;cursor:pointer">
+          <input type="text" id="warnaText" value="${v.warna||'#22c55e'}" placeholder="#22c55e" style="flex:1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Lebar Bar (%)</label>
+        <input type="number" name="lebar_persen" value="${v.lebar_persen||50}" min="1" max="100">
+      </div>
+      <div class="form-group">
+        <label>Urutan</label>
+        <input type="number" name="urutan" value="${v.urutan||0}" min="0">
+      </div>
+    </div>
+    ${row ? `<div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" ${v.is_active?'checked':''}><span>Aktif</span></label></div>` : ''}
+    <div class="form-actions">
+      <a href="/admin/db-scale" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>
+<script>
+document.querySelector('input[type=color]').addEventListener('input', function(){
+  document.getElementById('warnaText').value = this.value;
+});
+</script>`;
+%>
+<%- include('../partials/layout') %>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#2563eb"/>
+  <path d="M32 8 L52 16 L52 34 C52 46 32 56 32 56 C32 56 12 46 12 34 L12 16 Z" fill="white" opacity="0.15"/>
+  <path d="M32 10 L50 17.5 L50 33.5 C50 44.5 32 54 32 54 C32 54 14 44.5 14 33.5 L14 17.5 Z" fill="white"/>
+  <path d="M32 16 L45 21.5 L45 32.5 C45 40.5 32 48 32 48 C32 48 19 40.5 19 32.5 L19 21.5 Z" fill="#2563eb"/>
+  <!-- headphone arc -->
+  <path d="M25 30 Q25 24 32 24 Q39 24 39 30" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- headphone ears -->
+  <rect x="22.5" y="29.5" width="4" height="6" rx="2" fill="white"/>
+  <rect x="37.5" y="29.5" width="4" height="6" rx="2" fill="white"/>
+</svg>

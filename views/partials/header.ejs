@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeHear — Lindungi Pendengaran Anda</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-logo">
+      <i class="fas fa-shield-halved"></i>
+      <span>Safe<strong>Hear</strong></span>
+    </a>
+    <button class="nav-toggle" id="navToggle"><i class="fas fa-bars"></i></button>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="/" class="<%= page==='home'?'active':'' %>">Home</a></li>
+      <li class="dropdown">
+        <a href="#" class="<%= ['kebisingan','earplug','cara-pakai','edukasi'].includes(page)?'active':'' %>">Edukasi <i class="fas fa-chevron-down fa-xs"></i></a>
+        <ul class="dropdown-menu">
+          <li><a href="/kebisingan"><i class="fas fa-volume-high"></i> Tentang Kebisingan</a></li>
+          <li><a href="/earplug"><i class="fas fa-headphones"></i> Earplug</a></li>
+          <li><a href="/cara-pakai"><i class="fas fa-list-check"></i> Cara Pakai</a></li>
+          <li><a href="/edukasi"><i class="fas fa-play-circle"></i> Video Edukasi</a></li>
+        </ul>
+      </li>
+      <li><a href="/simulasi" class="<%= page==='simulasi'?'active':'' %>">Simulasi Risiko</a></li>
+      <li><a href="/cek-diri" class="<%= page==='cek-diri'?'active':'' %>">Cek Diri</a></li>
+      <li><a href="/pengingat" class="<%= page==='pengingat'?'active':'' %>">Motivasi</a></li>
+      <li><a href="/perusahaan" class="<%= page==='perusahaan'?'active':'' %>">Perusahaan</a></li>
+      <li><a href="/testimoni" class="<%= page==='testimoni'?'active':'' %>">Testimoni</a></li>
+      <li><a href="/cek-diri" class="btn-nav">Cek Sekarang</a></li>
+      <li><a href="/pekerja/login" class="btn-nav" style="background:#16a34a;margin-left:4px"><i class="fas fa-user-tie"></i> Portal Pekerja</a></li>
+    </ul>
+  </div>
+</nav>

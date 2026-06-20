@@ -1,0 +1,125 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#0ea5e9 0%,#1d4ed8 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-building"></i> Manajemen K3</span>
+      <h1>Untuk Perusahaan</h1>
+      <p>Panduan SOP, peran supervisor, dan sistem monitoring untuk memastikan kepatuhan penggunaan earplug di seluruh area kerja.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- SOP dari DB -->
+    <div class="company-section">
+      <div class="company-section-header">
+        <div class="company-section-icon" style="background:#EFF6FF;color:#3b82f6"><i class="fas fa-file-contract"></i></div>
+        <div>
+          <h2>SOP Penggunaan Earplug</h2>
+          <p>Standar Operasional Prosedur wajib diterapkan di semua area dengan kebisingan di atas 85 dB</p>
+        </div>
+      </div>
+      <div class="sop-grid">
+        <%
+        const sopIcons = [
+          { icon: 'fas fa-magnifying-glass-location', color: '#6366f1', bg: '#eef2ff' },
+          { icon: 'fas fa-boxes-stacked',             color: '#22c55e', bg: '#f0fdf4' },
+          { icon: 'fas fa-hard-hat',                  color: '#f97316', bg: '#fff7ed' },
+          { icon: 'fas fa-chalkboard-user',           color: '#3b82f6', bg: '#eff6ff' },
+          { icon: 'fas fa-eye',                       color: '#a855f7', bg: '#fdf4ff' },
+          { icon: 'fas fa-chart-line',                color: '#ef4444', bg: '#fef2f2' },
+        ];
+        sopItems.forEach(function(s) {
+          const ic = sopIcons[(s.nomor - 1) % sopIcons.length];
+        %>
+        <div class="sop-card">
+          <div class="sop-card-top">
+            <div class="sop-icon-wrap" style="background:<%= ic.bg %>;color:<%= ic.color %>">
+              <i class="<%= ic.icon %>"></i>
+            </div>
+            <span class="sop-num-badge" style="background:<%= ic.bg %>;color:<%= ic.color %>">
+              0<%= s.nomor %>
+            </span>
+          </div>
+          <h4><%= s.judul %></h4>
+          <p><%= s.deskripsi %></p>
+          <div class="sop-card-footer" style="background:<%= ic.bg %>;color:<%= ic.color %>">
+            <i class="<%= ic.icon %>"></i>
+            <span>Langkah ke-<%= s.nomor %></span>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- Peran Supervisor -->
+    <div class="company-section">
+      <div class="company-section-header">
+        <div class="company-section-icon" style="background:#F0FDF4;color:#22c55e"><i class="fas fa-user-tie"></i></div>
+        <div>
+          <h2>Peran Supervisor dalam K3</h2>
+          <p><%= k.intro_supervisor || 'Supervisor adalah kunci keberhasilan program keselamatan kerja di lapangan' %></p>
+        </div>
+      </div>
+      <div class="supervisor-roles">
+        <div class="role-item"><i class="fas fa-bullhorn" style="color:#3b82f6"></i><div><h4>Sosialisasi & Edukasi</h4><p>Menjelaskan risiko kebisingan dan pentingnya earplug kepada seluruh anggota tim secara berkala.</p></div></div>
+        <div class="role-item"><i class="fas fa-eye" style="color:#22c55e"></i><div><h4>Pemantauan Aktif</h4><p>Memastikan setiap pekerja menggunakan earplug dengan benar selama berada di area bising.</p></div></div>
+        <div class="role-item"><i class="fas fa-comment-dots" style="color:#f97316"></i><div><h4>Pengingat & Motivasi</h4><p>Memberikan pengingat positif dan apresiasi kepada pekerja yang konsisten menggunakan APD.</p></div></div>
+        <div class="role-item"><i class="fas fa-clipboard-list" style="color:#a855f7"></i><div><h4>Dokumentasi & Pelaporan</h4><p>Mencatat data kepatuhan harian dan melaporkan temuan kepada manajemen K3 secara berkala.</p></div></div>
+        <div class="role-item"><i class="fas fa-circle-check" style="color:#ef4444"></i><div><h4>Tindakan Korektif</h4><p>Mengambil tindakan segera apabila menemukan pelanggaran penggunaan APD di area kerjanya.</p></div></div>
+        <div class="role-item"><i class="fas fa-person-chalkboard" style="color:#0ea5e9"></i><div><h4>Menjadi Role Model</h4><p>Selalu menggunakan APD termasuk earplug saat memasuki area bising sebagai contoh nyata.</p></div></div>
+      </div>
+    </div>
+
+    <!-- Checklist Monitoring -->
+    <div class="company-section">
+      <div class="company-section-header">
+        <div class="company-section-icon" style="background:#FDF4FF;color:#a855f7"><i class="fas fa-chart-line"></i></div>
+        <div><h2>Monitoring Kepatuhan</h2><p>Template checklist harian untuk supervisor</p></div>
+      </div>
+      <div class="checklist-preview">
+        <div class="checklist-header">
+          <h4>Checklist Harian Kepatuhan Earplug</h4>
+          <span>Tanggal: <strong id="checklistDate"></strong></span>
+        </div>
+        <div class="checklist-items" id="checklistItems"></div>
+        <div class="checklist-summary">
+          <div class="checklist-score"><span>Kepatuhan Hari Ini:</span><strong id="checklistScore">0%</strong></div>
+          <button class="btn btn-outline" onclick="resetChecklist()"><i class="fas fa-redo"></i> Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+const checkItems = [
+  'Semua pekerja menggunakan earplug di area bising',
+  'Earplug tersedia di pos kerja (stok cukup)',
+  'Rambu wajib earplug terpasang di semua zona',
+  'Tidak ada pekerja yang melepas earplug tanpa alasan',
+  'Earplug rusak/kotor sudah diganti',
+  'Pelatihan/briefing K3 sudah disampaikan',
+  'Catatan kepatuhan diisi dan diserahkan',
+];
+document.getElementById('checklistDate').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+function renderChecklist(){
+  const c=document.getElementById('checklistItems');
+  c.innerHTML=checkItems.map((item,i)=>`<label class="checklist-item"><input type="checkbox" data-idx="${i}" onchange="updateScore()"><span class="checkmark"><i class="fas fa-check"></i></span><span>${item}</span></label>`).join('');
+}
+function updateScore(){
+  const checked=document.querySelectorAll('#checklistItems input:checked').length;
+  const pct=Math.round((checked/checkItems.length)*100);
+  const el=document.getElementById('checklistScore');
+  el.textContent=pct+'%';
+  el.style.color=pct>=80?'#22c55e':pct>=50?'#f97316':'#ef4444';
+}
+function resetChecklist(){document.querySelectorAll('#checklistItems input').forEach(i=>i.checked=false);updateScore();}
+renderChecklist();
+</script>
+
+<%- include('partials/footer') %>

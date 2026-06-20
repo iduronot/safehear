@@ -1,0 +1,42 @@
+<%
+  title = row ? 'Edit Pertanyaan' : 'Tambah Pertanyaan';
+  activePage = 'quiz';
+  const action = row ? `/admin/quiz/edit/${row.id}` : '/admin/quiz/tambah';
+  const v = row || { nilai_1:4, nilai_2:3, nilai_3:2, nilai_4:1 };
+  body = `
+<div class="page-header">
+  <div><h1>${title}</h1></div>
+  <a href="/admin/quiz" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+<div class="form-card">
+  <form action="${action}" method="POST">
+    <div class="form-group">
+      <label>Nomor Pertanyaan <span class="req">*</span></label>
+      <input type="number" name="nomor" value="${v.nomor||''}" min="1" required>
+    </div>
+    <div class="form-group">
+      <label>Pertanyaan <span class="req">*</span></label>
+      <textarea name="pertanyaan" rows="3" required>${v.pertanyaan||''}</textarea>
+    </div>
+    <div class="options-editor">
+      <h4><i class="fas fa-list"></i> Pilihan Jawaban & Nilai</h4>
+      <div class="options-hint">Nilai: 4 = Sangat Patuh, 1 = Tidak Patuh (atau sebaliknya jika pertanyaan negatif)</div>
+      ${[1,2,3,4].map(n=>`
+      <div class="option-row">
+        <span class="opt-label">Opsi ${n}</span>
+        <input type="text" name="opsi_${n}" value="${v['opsi_'+n]||''}" required placeholder="Teks pilihan ${n}" class="opt-text">
+        <div class="opt-nilai-group">
+          <label>Nilai</label>
+          <input type="number" name="nilai_${n}" value="${v['nilai_'+n]||''}" min="1" max="4" required class="opt-nilai">
+        </div>
+      </div>`).join('')}
+    </div>
+    ${row ? `<div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" ${v.is_active?'checked':''}><span>Aktif / Ditampilkan</span></label></div>` : ''}
+    <div class="form-actions">
+      <a href="/admin/quiz" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>`;
+%>
+<%- include('../partials/layout') %>

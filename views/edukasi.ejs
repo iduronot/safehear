@@ -1,0 +1,164 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fab fa-youtube"></i> Video Edukasi</span>
+      <h1>Video Edukasi K3</h1>
+      <p>Pelajari keselamatan dan kesehatan kerja melalui video edukatif yang mudah dipahami.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <% if (videos.length === 0) { %>
+    <div class="content-card" style="text-align:center;padding:64px 24px">
+      <i class="fas fa-video-slash" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:16px"></i>
+      <h3 style="color:#6b7280;font-weight:500;margin-bottom:8px">Belum ada video tersedia</h3>
+      <p style="color:#9ca3af">Video edukasi akan segera ditambahkan. Silakan kunjungi kembali nanti.</p>
+    </div>
+    <% } else { %>
+
+    <%
+      // Kelompokkan berdasarkan kategori
+      const grouped = {};
+      videos.forEach(v => {
+        const kat = v.kategori || 'Umum';
+        if (!grouped[kat]) grouped[kat] = [];
+        grouped[kat].push(v);
+      });
+      const katIkon = {
+        'Umum': 'fas fa-star', 'APD': 'fas fa-hard-hat',
+        'Kebisingan': 'fas fa-volume-high', 'Kebakaran': 'fas fa-fire',
+        'Ergonomi': 'fas fa-person-walking', 'P3K': 'fas fa-kit-medical',
+        'Prosedur Kerja': 'fas fa-clipboard-list'
+      };
+    %>
+
+    <% Object.entries(grouped).forEach(([kat, vids]) => { %>
+    <div style="margin-bottom:48px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+        <div style="width:40px;height:40px;border-radius:10px;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0">
+          <i class="<%= katIkon[kat] || 'fas fa-play-circle' %>"></i>
+        </div>
+        <h2 style="font-size:1.25rem;font-weight:700;color:#111827;margin:0"><%= kat %></h2>
+        <span style="font-size:.8rem;color:#9ca3af;font-weight:500"><%= vids.length %> video</span>
+      </div>
+
+      <div class="video-grid">
+        <% vids.forEach(v => { %>
+        <div class="video-card" onclick="bukaVideo('<%= v.youtube_id %>', '<%= v.judul.replace(/'/g, "\\'") %>', '<%= (v.deskripsi||'').replace(/'/g, "\\'") %>')">
+          <div class="video-thumb">
+            <img src="https://img.youtube.com/vi/<%= v.youtube_id %>/mqdefault.jpg"
+                 alt="<%= v.judul %>"
+                 onerror="this.src='/img/thumb-fallback.png'">
+            <div class="video-play-btn"><i class="fas fa-play"></i></div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title"><%= v.judul %></h4>
+            <% if (v.deskripsi) { %>
+            <p class="video-desc"><%= v.deskripsi %></p>
+            <% } %>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% }); %>
+
+    <% } %>
+
+  </div>
+</section>
+
+<!-- Modal Player -->
+<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#000;border-radius:14px;overflow:hidden;width:100%;max-width:860px;position:relative">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#111">
+      <div style="color:#fff;font-weight:600;font-size:.95rem" id="modalTitle"></div>
+      <button onclick="tutupVideo()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;padding:4px 8px"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="position:relative;padding-bottom:56.25%;height:0">
+      <iframe id="videoFrame" src="" frameborder="0" allowfullscreen
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        style="position:absolute;top:0;left:0;width:100%;height:100%"></iframe>
+    </div>
+    <div id="modalDesc" style="padding:14px 18px;background:#111;color:#9ca3af;font-size:.85rem;display:none"></div>
+  </div>
+</div>
+
+<style>
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+.video-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: transform .18s, box-shadow .18s;
+}
+.video-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.video-thumb {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #000;
+  overflow: hidden;
+}
+.video-thumb img { width: 100%; height: 100%; object-fit: cover; transition: opacity .2s; }
+.video-card:hover .video-thumb img { opacity: .85; }
+.video-play-btn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-play-btn i {
+  width: 52px; height: 52px;
+  background: rgba(220,38,38,.9);
+  color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  transition: transform .18s, background .18s;
+  padding-left: 4px;
+}
+.video-card:hover .video-play-btn i { transform: scale(1.12); background: #dc2626; }
+.video-info { padding: 14px 16px; }
+.video-title { font-size: .92rem; font-weight: 700; color: #111827; margin: 0 0 6px; line-height: 1.4; }
+.video-desc { font-size: .8rem; color: #6b7280; margin: 0; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+
+<script>
+function bukaVideo(id, judul, desc) {
+  document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+  document.getElementById('modalTitle').textContent = judul;
+  const descEl = document.getElementById('modalDesc');
+  if (desc) { descEl.textContent = desc; descEl.style.display = ''; }
+  else { descEl.style.display = 'none'; }
+  const modal = document.getElementById('videoModal');
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function tutupVideo() {
+  document.getElementById('videoFrame').src = '';
+  document.getElementById('videoModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.getElementById('videoModal').addEventListener('click', function(e) {
+  if (e.target === this) tutupVideo();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') tutupVideo();
+});
+</script>
+
+<%- include('partials/footer') %>

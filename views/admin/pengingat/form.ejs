@@ -1,0 +1,117 @@
+<%
+  title = row ? 'Edit Pesan' : 'Tambah Pesan';
+  activePage = 'pengingat';
+  const action = row ? `/admin/pengingat/edit/${row.id}` : '/admin/pengingat/tambah';
+  const v = row || {};
+  const currentIkon = v.ikon || 'fas fa-star';
+
+  const ikonOptions = [
+    'fas fa-shield-check','fas fa-trophy','fas fa-heart','fas fa-star',
+    'fas fa-thumbs-up','fas fa-medal','fas fa-sun','fas fa-bell',
+    'fas fa-ear-deaf','fas fa-clock','fas fa-circle-xmark','fas fa-users',
+    'fas fa-triangle-exclamation','fas fa-fire','fas fa-bolt','fas fa-circle-check'
+  ];
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-star"></i> ${title}</h1>
+  </div>
+  <a href="/admin/pengingat" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+<div class="form-card">
+  <form action="${action}" method="POST" id="frmPengingat">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tipe Pesan <span class="req">*</span></label>
+        <select name="tipe">
+          <option value="positif" ${(v.tipe||'positif')==='positif'?'selected':''}>😊 Framing Positif</option>
+          <option value="negatif" ${v.tipe==='negatif'?'selected':''}>⚠️ Framing Risiko</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Urutan Tampil</label>
+        <input type="number" name="urutan" value="${v.urutan||0}" min="0">
+      </div>
+    </div>
+
+    <!-- Hidden input — inilah yang dikirim ke server -->
+    <input type="hidden" name="ikon" id="ikonValue" value="${currentIkon}">
+
+    <div class="form-group">
+      <label>Ikon <span class="req">*</span></label>
+      <div class="ikon-picker" id="ikonPicker">
+        ${ikonOptions.map(ikon => `
+          <div class="ikon-option ${currentIkon===ikon?'selected':''}" data-ikon="${ikon}" onclick="pilihIkon('${ikon}',this)">
+            <i class="${ikon}"></i>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <div id="ikonPreview" style="width:40px;height:40px;background:#eef2ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--primary)">
+          <i class="${currentIkon}" id="ikonPreviewIcon"></i>
+        </div>
+        <input type="text" id="ikonManual" value="${currentIkon}"
+          placeholder="Atau ketik manual: fas fa-star"
+          style="flex:1"
+          oninput="ikonManualChange(this.value)">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Teks Pesan <span class="req">*</span></label>
+      <textarea name="pesan" id="pesanInput" rows="4" required
+        placeholder="Tulis pesan motivasi...">${v.pesan||''}</textarea>
+      <div id="pesanError" style="color:#ef4444;font-size:.82rem;margin-top:4px;display:none">
+        <i class="fas fa-circle-exclamation"></i> Teks pesan tidak boleh kosong
+      </div>
+    </div>
+
+    ${row ? `
+    <div class="form-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" ${v.is_active?'checked':''}>
+        <span>Aktif / Ditampilkan di website</span>
+      </label>
+    </div>` : ''}
+
+    <div class="form-actions">
+      <a href="/admin/pengingat" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function pilihIkon(val, el) {
+  document.getElementById('ikonValue').value = val;
+  document.getElementById('ikonManual').value = val;
+  document.getElementById('ikonPreviewIcon').className = val;
+  document.querySelectorAll('.ikon-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function ikonManualChange(val) {
+  document.getElementById('ikonValue').value = val;
+  document.getElementById('ikonPreviewIcon').className = val;
+  document.querySelectorAll('.ikon-option').forEach(o => {
+    o.classList.toggle('selected', o.dataset.ikon === val);
+  });
+}
+
+// Validasi client-side sebelum submit
+document.getElementById('frmPengingat').addEventListener('submit', function(e) {
+  const pesan = document.getElementById('pesanInput').value.trim();
+  const errEl = document.getElementById('pesanError');
+  if (!pesan) {
+    e.preventDefault();
+    errEl.style.display = 'block';
+    document.getElementById('pesanInput').focus();
+    return;
+  }
+  errEl.style.display = 'none';
+});
+</script>`;
+%>
+<%- include('../partials/layout') %>

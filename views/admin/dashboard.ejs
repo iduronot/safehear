@@ -1,0 +1,118 @@
+<%
+  title = 'Dashboard';
+  activePage = 'dashboard';
+  body = `
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Selamat datang, ${admin}. Kelola seluruh konten SafeHear di sini.</p>
+  </div>
+  <a href="/" target="_blank" class="btn btn-outline"><i class="fas fa-eye"></i> Lihat Website</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-circle-check"></i> ${flash.msg}</div>` : ''}
+
+<div class="stat-cards">
+  <div class="stat-card" style="border-left-color:#6366f1">
+    <div class="stat-card-icon" style="background:#eef2ff;color:#6366f1"><i class="fas fa-comments"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_testi}</span>
+      <span class="stat-card-label">Testimoni</span>
+    </div>
+    <a href="/admin/testimoni" class="stat-card-link">Kelola <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card" style="border-left-color:#f43f5e">
+    <div class="stat-card-icon" style="background:#fff1f2;color:#f43f5e"><i class="fas fa-bell"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_pesan}</span>
+      <span class="stat-card-label">Pesan Pengingat</span>
+    </div>
+    <a href="/admin/pengingat" class="stat-card-link">Kelola <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card" style="border-left-color:#3b82f6">
+    <div class="stat-card-icon" style="background:#eff6ff;color:#3b82f6"><i class="fas fa-list-check"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_langkah}</span>
+      <span class="stat-card-label">Langkah Cara Pakai</span>
+    </div>
+    <a href="/admin/cara-pakai" class="stat-card-link">Kelola <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card" style="border-left-color:#22c55e">
+    <div class="stat-card-icon" style="background:#f0fdf4;color:#22c55e"><i class="fas fa-file-contract"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_sop}</span>
+      <span class="stat-card-label">Item SOP</span>
+    </div>
+    <a href="/admin/sop" class="stat-card-link">Kelola <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card" style="border-left-color:#a855f7">
+    <div class="stat-card-icon" style="background:#fdf4ff;color:#a855f7"><i class="fas fa-clipboard-question"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_quiz}</span>
+      <span class="stat-card-label">Pertanyaan Kuesioner</span>
+    </div>
+    <a href="/admin/quiz" class="stat-card-link">Kelola <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card" style="border-left-color:#0ea5e9">
+    <div class="stat-card-icon" style="background:#e0f2fe;color:#0ea5e9"><i class="fas fa-users"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_pekerja}</span>
+      <span class="stat-card-label">Pekerja Terdaftar</span>
+    </div>
+    <a href="/admin/survei-hasil" class="stat-card-link">Lihat <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card" style="border-left-color:#16a34a">
+    <div class="stat-card-icon" style="background:#dcfce7;color:#16a34a"><i class="fas fa-clipboard-list"></i></div>
+    <div class="stat-card-info">
+      <span class="stat-card-num">${stats.total_survei}</span>
+      <span class="stat-card-label">Survei Masuk</span>
+    </div>
+    <a href="/admin/survei-hasil" class="stat-card-link">Lihat <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<div class="dash-menu-grid">
+  <a href="/admin/konten" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-file-lines"></i></div>
+    <h3>Teks & Narasi</h3>
+    <p>Edit teks hero, subjudul, pesan banner, dan deskripsi di semua halaman.</p>
+  </a>
+  <a href="/admin/db-scale" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#f97316,#ef4444)"><i class="fas fa-volume-high"></i></div>
+    <h3>Skala Kebisingan</h3>
+    <p>Kelola data tabel skala dB yang ditampilkan di halaman Tentang Kebisingan.</p>
+  </a>
+  <a href="/admin/cara-pakai" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i class="fas fa-list-check"></i></div>
+    <h3>Cara Pakai</h3>
+    <p>Edit langkah-langkah pemasangan earplug dan daftar kesalahan umum.</p>
+  </a>
+  <a href="/admin/quiz" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#a855f7,#7c3aed)"><i class="fas fa-clipboard-question"></i></div>
+    <h3>Kuesioner</h3>
+    <p>Tambah, edit, atau hapus pertanyaan dan opsi jawaban kuesioner Cek Diri.</p>
+  </a>
+  <a href="/admin/pengingat" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#f43f5e,#e11d48)"><i class="fas fa-bell"></i></div>
+    <h3>Pesan Pengingat</h3>
+    <p>Kelola pesan motivasi positif dan framing risiko di halaman Pengingat.</p>
+  </a>
+  <a href="/admin/testimoni" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><i class="fas fa-comments"></i></div>
+    <h3>Testimoni</h3>
+    <p>Tambah, edit, approve, dan hapus testimoni yang tampil di website.</p>
+  </a>
+  <a href="/admin/sop" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a)"><i class="fas fa-file-contract"></i></div>
+    <h3>SOP Perusahaan</h3>
+    <p>Kelola poin-poin SOP penggunaan earplug untuk halaman Perusahaan.</p>
+  </a>
+  <a href="/admin/profil" class="dash-menu-card">
+    <div class="dash-menu-icon" style="background:linear-gradient(135deg,#64748b,#334155)"><i class="fas fa-user-gear"></i></div>
+    <h3>Profil Admin</h3>
+    <p>Ubah username dan password akun admin.</p>
+  </a>
+</div>
+`;
+%>
+<%- include('partials/layout') %>

@@ -1,0 +1,69 @@
+<%
+  title = 'Pesan Motivasi';
+  activePage = 'pengingat';
+
+  function buildTable(rows) {
+    return rows.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td><i class="${r.ikon}" style="font-size:1.2rem;color:var(--primary)"></i></td>
+      <td class="cell-text">${r.pesan}</td>
+      <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Nonaktif'}</span></td>
+      <td>${r.urutan}</td>
+      <td>
+        <div class="table-actions">
+          <a href="/admin/pengingat/edit/${r.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+          <form action="/admin/pengingat/hapus/${r.id}" method="POST" onsubmit="return confirm('Hapus pesan ini?')">
+            <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+      </td>
+    </tr>`).join('');
+  }
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-star"></i> Pesan Motivasi</h1>
+    <p>Kelola pesan motivasi dan framing risiko K3</p>
+  </div>
+  <a href="/admin/pengingat/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Pesan</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<div class="tabs-section">
+  <div class="tabs-header">
+    <button class="tab-btn active" onclick="showTab('positif',this)"><i class="fas fa-sun"></i> Framing Positif (${positif.length})</button>
+    <button class="tab-btn" onclick="showTab('negatif',this)"><i class="fas fa-triangle-exclamation"></i> Framing Risiko (${negatif.length})</button>
+  </div>
+
+  <div id="tabPositif" class="tab-content">
+    <div class="table-card">
+      <table class="admin-table">
+        <thead><tr><th>#</th><th>Ikon</th><th>Pesan</th><th>Status</th><th>Urutan</th><th>Aksi</th></tr></thead>
+        <tbody>${buildTable(positif)}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tabNegatif" class="tab-content" style="display:none">
+    <div class="table-card">
+      <table class="admin-table">
+        <thead><tr><th>#</th><th>Ikon</th><th>Pesan</th><th>Status</th><th>Urutan</th><th>Aksi</th></tr></thead>
+        <tbody>${buildTable(negatif)}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(name, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.style.display='none');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab'+name.charAt(0).toUpperCase()+name.slice(1)).style.display='block';
+  btn.classList.add('active');
+}
+</script>`;
+%>
+<%- include('../partials/layout') %>

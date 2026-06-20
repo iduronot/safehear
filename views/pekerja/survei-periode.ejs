@@ -1,0 +1,60 @@
+<%
+  pageTitle  = 'Pilih Survei';
+  activePage = 'survei';
+
+  const katLabel = { bulanan:'Bulanan', triwulan:'Triwulan', semesteran:'Semesteran', tahunan:'Tahunan', khusus:'Khusus' };
+  const katColor = { bulanan:'#2563eb', triwulan:'#7c3aed', semesteran:'#0891b2', tahunan:'#16a34a', khusus:'#ea580c' };
+  const katBg    = { bulanan:'#dbeafe', triwulan:'#ede9fe', semesteran:'#cffafe', tahunan:'#dcfce7', khusus:'#fff7ed' };
+
+  body = `
+<div class="page-header">
+  <h1><i class="fas fa-clipboard-list" style="color:#2563eb"></i> Pilih Periode Survei</h1>
+  <p>Pilih periode survei yang ingin Anda isi. Setiap periode hanya bisa diisi <strong>satu kali</strong>.</p>
+</div>
+
+${periode.length === 0 ? `
+<div class="card" style="text-align:center;padding:56px 24px">
+  <i class="fas fa-calendar-xmark" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:14px"></i>
+  <h3 style="color:#6b7280;font-weight:500;margin-bottom:8px">Tidak ada survei aktif saat ini</h3>
+  <p style="color:#9ca3af;font-size:.85rem">Hubungi admin untuk membuka periode survei baru.</p>
+</div>` : `
+<div style="display:flex;flex-direction:column;gap:16px">
+  ${periode.map(p => {
+    const sudah = !!p.sudah_isi;
+    const mulai  = new Date(p.tanggal_mulai).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+    const selesai = new Date(p.tanggal_selesai).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+    const color = katColor[p.kategori] || '#2563eb';
+    const bg    = katBg[p.kategori]   || '#dbeafe';
+    return `
+  <div style="background:#fff;border-radius:14px;border:2px solid ${sudah?'#e5e7eb':'#e5e7eb'};padding:24px;display:flex;align-items:center;gap:20px;transition:border-color .15s${sudah?';opacity:.8':''}">
+    <div style="width:52px;height:52px;border-radius:14px;background:${sudah?'#f3f4f6':bg};color:${sudah?'#9ca3af':color};display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">
+      <i class="fas fa-${sudah?'circle-check':'clipboard-list'}"></i>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <span style="font-size:1rem;font-weight:700;color:#111827">${p.nama}</span>
+        <span style="font-size:.72rem;font-weight:700;background:${sudah?'#dcfce7':bg};color:${sudah?'#16a34a':color};padding:2px 10px;border-radius:20px">
+          ${sudah ? '✓ Sudah Diisi' : katLabel[p.kategori]||p.kategori}
+        </span>
+      </div>
+      <div style="font-size:.82rem;color:#6b7280;margin-bottom:4px">
+        <i class="fas fa-calendar-range" style="font-size:.75rem"></i>
+        ${mulai} — ${selesai}
+      </div>
+      ${p.deskripsi ? `<div style="font-size:.82rem;color:#9ca3af">${p.deskripsi}</div>` : ''}
+    </div>
+    ${sudah
+      ? `<div style="text-align:center;flex-shrink:0">
+           <div style="font-size:.75rem;color:#16a34a;font-weight:600;margin-bottom:6px"><i class="fas fa-lock"></i> Sudah diisi</div>
+           <a href="/pekerja/riwayat" class="btn btn-gray btn-sm">Lihat Jawaban</a>
+         </div>`
+      : `<a href="/pekerja/survei/${p.id}" class="btn btn-primary" style="flex-shrink:0">
+           Isi Survei <i class="fas fa-arrow-right"></i>
+         </a>`
+    }
+  </div>`;
+  }).join('')}
+</div>`}
+`;
+%>
+<%- include('partials/layout') %>

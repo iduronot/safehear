@@ -1,0 +1,33 @@
+<%
+  title = 'Skala Kebisingan (dB)';
+  activePage = 'db-scale';
+  const statusLabel = { safe:'Aman', warn:'Batas', danger:'Bahaya' };
+  const tableRows = rows.map(r=>`
+  <tr>
+    <td><strong>${r.nilai_db} dB</strong></td>
+    <td>${r.deskripsi}</td>
+    <td><span class="db-status-badge db-${r.status}">${statusLabel[r.status]}</span></td>
+    <td><span style="display:inline-block;width:60px;height:10px;border-radius:5px;background:${r.warna}"></span> ${r.warna}</td>
+    <td>${r.lebar_persen}%</td>
+    <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Off'}</span></td>
+    <td><div class="table-actions">
+      <a href="/admin/db-scale/edit/${r.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+      <form action="/admin/db-scale/hapus/${r.id}" method="POST" onsubmit="return confirm('Hapus?')">
+        <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+      </form>
+    </div></td>
+  </tr>`).join('');
+  body = `
+<div class="page-header">
+  <div><h1><i class="fas fa-volume-high"></i> Skala Kebisingan (dB)</h1></div>
+  <a href="/admin/db-scale/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah</a>
+</div>
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+<div class="table-card">
+  <table class="admin-table">
+    <thead><tr><th>Nilai dB</th><th>Deskripsi</th><th>Status</th><th>Warna</th><th>Lebar Bar</th><th>Aktif</th><th>Aksi</th></tr></thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</div>`;
+%>
+<%- include('../partials/layout') %>

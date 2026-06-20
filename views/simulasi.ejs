@@ -1,0 +1,192 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#f97316 0%,#ef4444 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-chart-area"></i> Simulasi</span>
+      <h1>Simulasi Risiko Kebisingan</h1>
+      <p>Lihat secara visual apa yang terjadi pada pendengaran Anda jika tidak menggunakan earplug selama bertahun-tahun.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Simulator Interaktif -->
+    <div class="simulator-box">
+      <h2><i class="fas fa-sliders"></i> Kalkulator Paparan Kebisingan</h2>
+      <p>Sesuaikan parameter bekerja Anda untuk melihat estimasi risiko pendengaran.</p>
+
+      <div class="sim-controls">
+        <div class="sim-control-group">
+          <label>Tingkat Kebisingan Tempat Kerja</label>
+          <div class="slider-wrapper">
+            <input type="range" id="noiseLvl" min="70" max="130" value="95" class="sim-slider">
+            <span class="slider-val" id="noiseLvlVal">95 dB</span>
+          </div>
+          <div class="slider-marks">
+            <span>70 dB</span><span>85 dB (aman)</span><span>130 dB</span>
+          </div>
+        </div>
+        <div class="sim-control-group">
+          <label>Jam Kerja per Hari</label>
+          <div class="slider-wrapper">
+            <input type="range" id="hoursDay" min="2" max="14" value="8" class="sim-slider">
+            <span class="slider-val" id="hoursDayVal">8 jam</span>
+          </div>
+        </div>
+        <div class="sim-control-group">
+          <label>Penggunaan Earplug</label>
+          <div class="earplug-toggle-group">
+            <button class="toggle-btn active" id="btnTanpa" onclick="setEarplug(false)">
+              <i class="fas fa-times"></i> Tanpa Earplug
+            </button>
+            <button class="toggle-btn" id="btnDengan" onclick="setEarplug(true)">
+              <i class="fas fa-shield-check"></i> Dengan Earplug
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-result" id="simResult">
+        <div class="sim-result-main">
+          <div class="sim-risk-meter">
+            <div class="risk-label">Tingkat Risiko</div>
+            <div class="risk-gauge-wrap">
+              <div class="risk-gauge" id="riskGauge">
+                <div class="risk-fill" id="riskFill"></div>
+                <div class="risk-needle" id="riskNeedle"></div>
+              </div>
+            </div>
+            <div class="risk-value" id="riskValue">TINGGI</div>
+          </div>
+          <div class="sim-timeline">
+            <h4>Proyeksi Dampak Tanpa Perlindungan</h4>
+            <div class="timeline-items" id="timelineItems">
+              <div class="timeline-item tl-warn">
+                <span class="tl-year">1 Tahun</span>
+                <span class="tl-text">Mulai terjadi penurunan pendengaran ringan</span>
+              </div>
+              <div class="timeline-item tl-orange">
+                <span class="tl-year">3 Tahun</span>
+                <span class="tl-text">Gangguan komunikasi — sulit mendengar percakapan</span>
+              </div>
+              <div class="timeline-item tl-red">
+                <span class="tl-year">5 Tahun</span>
+                <span class="tl-text">Risiko tuli permanen meningkat signifikan</span>
+              </div>
+              <div class="timeline-item tl-dark">
+                <span class="tl-year">10+ Tahun</span>
+                <span class="tl-text">Ketulian permanen — tidak bisa dipulihkan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sim-message" id="simMessage">
+          <i class="fas fa-triangle-exclamation"></i>
+          <p id="simMsgText">Kerusakan pendengaran tidak bisa diperbaiki. Mulai gunakan earplug hari ini!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Perbandingan -->
+    <div class="comparison-section">
+      <h2 class="text-center mb-3">Perbandingan: Dengan vs Tanpa Earplug</h2>
+      <div class="comparison-grid">
+        <div class="compare-card compare-bad">
+          <div class="compare-header">
+            <i class="fas fa-times-circle"></i>
+            <h3>Tanpa Earplug</h3>
+          </div>
+          <ul>
+            <li>Terpapar 95 dB langsung ke telinga</li>
+            <li>Sel rambut koklea rusak perlahan</li>
+            <li>1 tahun: penurunan pendengaran dimulai</li>
+            <li>5 tahun: risiko tuli permanen</li>
+            <li>Tidak ada perbaikan setelah rusak</li>
+            <li>Produktivitas menurun akibat stres</li>
+          </ul>
+        </div>
+        <div class="compare-vs"><span>VS</span></div>
+        <div class="compare-card compare-good">
+          <div class="compare-header">
+            <i class="fas fa-check-circle"></i>
+            <h3>Dengan Earplug</h3>
+          </div>
+          <ul>
+            <li>Kebisingan tereduksi 15–35 dB</li>
+            <li>Sel rambut koklea terlindungi</li>
+            <li>Pendengaran terjaga sepanjang karier</li>
+            <li>Komunikasi kerja tetap lancar</li>
+            <li>Produktivitas dan konsentrasi optimal</li>
+            <li>Investasi kesehatan seumur hidup</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pesan Kuat -->
+    <div class="strong-message">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h2>Kerusakan Pendengaran Tidak Bisa Diperbaiki!</h2>
+      <p>Tidak ada operasi, obat, atau terapi yang dapat memulihkan sel rambut koklea yang sudah rusak. <strong>Satu-satunya solusi adalah pencegahan.</strong></p>
+      <a href="/cek-diri" class="btn btn-white btn-lg">Cek Kepatuhan Saya Sekarang</a>
+    </div>
+
+  </div>
+</section>
+
+<script>
+let withEarplug = false;
+
+document.getElementById('noiseLvl').addEventListener('input', function() {
+  document.getElementById('noiseLvlVal').textContent = this.value + ' dB';
+  updateSim();
+});
+document.getElementById('hoursDay').addEventListener('input', function() {
+  document.getElementById('hoursDayVal').textContent = this.value + ' jam';
+  updateSim();
+});
+
+function setEarplug(val) {
+  withEarplug = val;
+  document.getElementById('btnTanpa').classList.toggle('active', !val);
+  document.getElementById('btnDengan').classList.toggle('active', val);
+  updateSim();
+}
+
+function updateSim() {
+  const noise = parseInt(document.getElementById('noiseLvl').value);
+  const hours = parseInt(document.getElementById('hoursDay').value);
+  const reduction = withEarplug ? 25 : 0;
+  const effectiveNoise = noise - reduction;
+
+  let riskPct, riskLabel, riskColor, msg;
+
+  if (effectiveNoise <= 80) {
+    riskPct = 10; riskLabel = 'AMAN'; riskColor = '#22c55e';
+    msg = 'Earplug Anda memberikan perlindungan sangat baik! Pertahankan kebiasaan ini.';
+  } else if (effectiveNoise <= 85) {
+    riskPct = 30; riskLabel = 'RENDAH'; riskColor = '#84cc16';
+    msg = 'Risiko masih dalam batas aman. Tetap gunakan earplug setiap hari.';
+  } else if (effectiveNoise <= 95) {
+    riskPct = 60; riskLabel = 'SEDANG'; riskColor = '#f97316';
+    msg = 'Risiko mulai meningkat. Pastikan earplug terpasang dengan benar.';
+  } else {
+    riskPct = 90; riskLabel = 'TINGGI'; riskColor = '#ef4444';
+    msg = 'Risiko SANGAT TINGGI! Kerusakan pendengaran bisa terjadi dalam jangka pendek.';
+  }
+
+  document.getElementById('riskFill').style.width = riskPct + '%';
+  document.getElementById('riskFill').style.background = riskColor;
+  document.getElementById('riskValue').textContent = riskLabel;
+  document.getElementById('riskValue').style.color = riskColor;
+  document.getElementById('simMsgText').textContent = msg;
+  document.getElementById('simMessage').style.borderLeftColor = riskColor;
+}
+
+updateSim();
+</script>
+
+<%- include('partials/footer') %>

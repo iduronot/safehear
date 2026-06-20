@@ -1,0 +1,116 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-volume-high"></i> Edukasi</span>
+      <h1>Tentang Kebisingan</h1>
+      <p>Pahami apa itu kebisingan, dampaknya terhadap pendengaran, dan risiko khusus di lingkungan industri tekstil.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="content-grid">
+      <div class="content-main">
+
+        <div class="content-card">
+          <div class="content-card-icon" style="background:#EEF2FF;color:#6366f1">
+            <i class="fas fa-question-circle"></i>
+          </div>
+          <h2>Apa itu Kebisingan?</h2>
+          <p><%= k.intro_teks || 'Kebisingan adalah suara yang tidak diinginkan dan dapat mengganggu kesehatan.' %></p>
+          <div class="info-box info-blue">
+            <i class="fas fa-info-circle"></i>
+            <p><%= k.info_batas_db || 'Batas aman kebisingan di tempat kerja adalah 85 dB untuk paparan 8 jam kerja per hari.' %></p>
+          </div>
+        </div>
+
+        <!-- Skala dB dari DB -->
+        <div class="content-card">
+          <h2>Skala Tingkat Kebisingan</h2>
+          <div class="db-scale">
+                        <% dbScale.forEach(function(d) { %>
+            <div class="db-item">
+              <div class="db-item-top">
+                <span class="db-label"><%= d.nilai_db %> dB</span>
+                <span class="db-desc"><%= d.deskripsi %></span>
+                <span class="db-status <%= d.status %>">
+                  <%= d.status === 'safe' ? 'Aman' : d.status === 'warn' ? 'Batas Aman' : 'Berbahaya' %>
+                </span>
+              </div>
+              <div class="db-bar-track">
+                <div class="db-bar" style="width:<%= d.lebar_persen %>%;background:<%= d.warna %>"></div>
+              </div>
+            </div>
+            <% }); %>          </div>
+        </div>
+
+        <div class="content-card">
+          <div class="content-card-icon" style="background:#FFF7ED;color:#f97316">
+            <i class="fas fa-ear-deaf"></i>
+          </div>
+          <h2>Dampak Kebisingan pada Pendengaran</h2>
+          <div class="impact-grid">
+            <div class="impact-item">
+              <i class="fas fa-chart-line-down" style="color:#ef4444"></i>
+              <h4>Penurunan Pendengaran</h4>
+              <p>Paparan berkepanjangan merusak sel rambut koklea secara bertahap dan permanen.</p>
+            </div>
+            <div class="impact-item">
+              <i class="fas fa-ring" style="color:#f97316"></i>
+              <h4>Tinnitus</h4>
+              <p>Telinga berdenging terus-menerus bahkan saat tidak ada suara dari luar.</p>
+            </div>
+            <div class="impact-item">
+              <i class="fas fa-comments-slash" style="color:#eab308"></i>
+              <h4>Gangguan Komunikasi</h4>
+              <p>Sulit memahami percakapan, khususnya di lingkungan bising.</p>
+            </div>
+            <div class="impact-item">
+              <i class="fas fa-brain" style="color:#8b5cf6"></i>
+              <h4>Stres & Kelelahan</h4>
+              <p>Kebisingan memicu stres kronis, menurunkan produktivitas dan konsentrasi kerja.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card">
+          <div class="content-card-icon" style="background:#FFF1F2;color:#f43f5e">
+            <i class="fas fa-industry"></i>
+          </div>
+          <h2>Risiko di Industri Tekstil</h2>
+          <p><%= k.risiko_industri || 'Lingkungan kerja dengan mesin beroperasi terus-menerus menghasilkan tingkat kebisingan tinggi yang sangat berbahaya.' %></p>
+          <ul class="styled-list">
+            <li><i class="fas fa-check-circle" style="color:#ef4444"></i> Mesin tenun dan jahit menghasilkan 90–105 dB</li>
+            <li><i class="fas fa-check-circle" style="color:#ef4444"></i> Paparan berlangsung 8–12 jam per hari</li>
+            <li><i class="fas fa-check-circle" style="color:#ef4444"></i> Ribuan pekerja terdampak tanpa perlindungan</li>
+            <li><i class="fas fa-check-circle" style="color:#ef4444"></i> Banyak pekerja tidak menyadari risiko jangka panjangnya</li>
+          </ul>
+          <a href="/simulasi" class="btn btn-primary mt-2">Lihat Simulasi Risiko <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+      </div>
+
+      <div class="content-sidebar">
+        <div class="sidebar-card">
+          <h4><i class="fas fa-route"></i> Langkah Selanjutnya</h4>
+          <div class="sidebar-nav">
+            <a href="/earplug"><i class="fas fa-headphones"></i> Pelajari Earplug</a>
+            <a href="/cara-pakai"><i class="fas fa-list-check"></i> Cara Pakai</a>
+            <a href="/simulasi"><i class="fas fa-chart-bar"></i> Simulasi Risiko</a>
+            <a href="/cek-diri" class="sidebar-cta"><i class="fas fa-clipboard-check"></i> Cek Kepatuhan Anda</a>
+          </div>
+        </div>
+        <div class="sidebar-card sidebar-alert">
+          <i class="fas fa-triangle-exclamation fa-2x" style="color:#f97316;margin-bottom:12px"></i>
+          <h4>Fakta Penting</h4>
+          <p>Kerusakan pendengaran akibat kebisingan <strong>tidak dapat disembuhkan</strong>. Satu-satunya solusi adalah <strong>pencegahan</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

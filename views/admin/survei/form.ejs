@@ -1,0 +1,93 @@
+<%
+  title = row ? 'Edit Pertanyaan Survei' : 'Tambah Pertanyaan Survei';
+  activePage = 'survei';
+  const action = row ? `/admin/survei/edit/${row.id}` : '/admin/survei/tambah';
+  const v = row || {};
+  const opsiList = typeof opsi !== 'undefined' ? opsi : [{teks:'',nilai:4},{teks:'',nilai:3},{teks:'',nilai:2},{teks:'',nilai:1}];
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-clipboard-question"></i> ${title}</h1>
+  </div>
+  <a href="/admin/survei" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<div class="form-card">
+  <form action="${action}" method="POST" id="frmSurvei">
+
+    <div class="form-group">
+      <label>Teks Pertanyaan <span style="color:#dc2626">*</span></label>
+      <textarea name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan survei...">${v.pertanyaan||''}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tipe Jawaban</label>
+        <select name="tipe" id="tipeSelect" onchange="toggleTipe(this.value)">
+          <option value="radio"  ${(v.tipe||'radio')==='radio' ?'selected':''}>Pilihan Ganda (Radio)</option>
+          <option value="scale"  ${v.tipe==='scale' ?'selected':''}>Skala 1–5</option>
+          <option value="text"   ${v.tipe==='text'  ?'selected':''}>Isian Teks Bebas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Urutan Tampil</label>
+        <input type="number" name="urutan" value="${v.urutan||0}" min="0">
+      </div>
+    </div>
+
+    <!-- Opsi jawaban (muncul jika tipe=radio) -->
+    <div id="opsiSection" style="${(v.tipe||'radio')!=='radio'?'display:none':''}">
+      <label style="font-size:.85rem;font-weight:600;display:block;margin-bottom:10px">
+        Opsi Jawaban <span style="color:#6b7280;font-weight:400">(isi semua, nilai = skor bobot)</span>
+      </label>
+      <div id="opsiContainer">
+        ${opsiList.map((o, i) => `
+        <div class="opsi-row" style="display:flex;gap:10px;margin-bottom:8px;align-items:center">
+          <input type="text" name="opsi" value="${o.teks||''}" placeholder="Teks opsi ${i+1}" style="flex:1;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.88rem;outline:none">
+          <input type="number" name="nilai" value="${o.nilai||0}" min="0" max="10" style="width:70px;padding:9px 8px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.88rem;text-align:center;outline:none" title="Nilai/skor">
+          <button type="button" onclick="this.closest('.opsi-row').remove()" style="background:#fef2f2;border:none;color:#dc2626;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:.85rem">✕</button>
+        </div>`).join('')}
+      </div>
+      <button type="button" onclick="tambahOpsi()" class="btn btn-outline btn-sm" style="margin-top:4px">
+        <i class="fas fa-plus"></i> Tambah Opsi
+      </button>
+    </div>
+
+    ${row ? `
+    <div class="form-group" style="margin-top:16px">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" ${v.is_active?'checked':''}>
+        <span>Pertanyaan Aktif (ditampilkan ke pekerja)</span>
+      </label>
+    </div>` : ''}
+
+    <div class="form-actions">
+      <a href="/admin/survei" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function toggleTipe(val) {
+  document.getElementById('opsiSection').style.display = val === 'radio' ? '' : 'none';
+}
+function tambahOpsi() {
+  const container = document.getElementById('opsiContainer');
+  const idx = container.querySelectorAll('.opsi-row').length + 1;
+  const div = document.createElement('div');
+  div.className = 'opsi-row';
+  div.style.cssText = 'display:flex;gap:10px;margin-bottom:8px;align-items:center';
+  div.innerHTML = \`
+    <input type="text" name="opsi" placeholder="Teks opsi \${idx}" style="flex:1;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.88rem;outline:none">
+    <input type="number" name="nilai" value="0" min="0" max="10" style="width:70px;padding:9px 8px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.88rem;text-align:center;outline:none" title="Nilai/skor">
+    <button type="button" onclick="this.closest('.opsi-row').remove()" style="background:#fef2f2;border:none;color:#dc2626;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:.85rem">✕</button>\`;
+  container.appendChild(div);
+}
+</script>
+`;
+%>
+<%- include('../partials/layout') %>
