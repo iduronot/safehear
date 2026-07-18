@@ -1,0 +1,124 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#1e3a5f 0%,#1e40af 60%,#7c3aed 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-flask"></i> Penelitian Ilmiah</span>
+      <h1>Tentang Aplikasi</h1>
+      <p>SafeHear dikembangkan sebagai bagian dari penelitian disertasi doktor di bidang Keselamatan dan Kesehatan Kerja.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px">
+
+    <!-- Informasi Penelitian -->
+    <div class="content-card" style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div style="width:52px;height:52px;border-radius:14px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="fas fa-book-open" style="color:#2563eb;font-size:1.4rem"></i>
+        </div>
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em">Judul Penelitian</div>
+          <h2 style="margin:4px 0 0;font-size:1.15rem;line-height:1.5;color:#111827"><%= k.judul_penelitian || 'Model Intervensi untuk Meningkatkan Perilaku Kepatuhan Penggunaan APD Earplug Pada Pekerja di Industri Tekstil: Pendekatan Mixed Method' %></h2>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">
+        <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border-left:3px solid #2563eb">
+          <div style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Jenis</div>
+          <div style="font-weight:700;color:#111827;font-size:.92rem"><%= k.jenis || 'Penelitian' %></div>
+        </div>
+        <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border-left:3px solid #7c3aed">
+          <div style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Tahun</div>
+          <div style="font-weight:700;color:#111827;font-size:.92rem"><%= k.tahun || '2026' %></div>
+        </div>
+        <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border-left:3px solid #0891b2">
+          <div style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Grup Riset</div>
+          <div style="font-weight:700;color:#111827;font-size:.92rem"><%= k.grup_riset || 'Occupational Safety' %></div>
+        </div>
+        <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border-left:3px solid #16a34a">
+          <div style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Skema</div>
+          <div style="font-weight:700;color:#111827;font-size:.92rem">PDD-UNS</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;padding:14px 18px;background:#eff6ff;border-radius:10px;border:1px solid #bfdbfe">
+        <div style="font-size:.75rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Skema Lengkap</div>
+        <div style="font-weight:600;color:#1e3a8a;font-size:.92rem"><%= k.skema || 'Penelitian Disertasi Doktor (PDD-UNS)' %></div>
+      </div>
+    </div>
+
+    <!-- Deskripsi Aplikasi -->
+    <div class="content-card" style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <i class="fas fa-shield-halved" style="color:#2563eb;font-size:1.3rem"></i>
+        <h3 style="margin:0;font-size:1.05rem;color:#111827">Tentang SafeHear</h3>
+      </div>
+      <p style="color:#374151;line-height:1.8;margin:0 0 14px"><%= k.deskripsi_app || '' %></p>
+      <p style="color:#374151;line-height:1.8;margin:0"><%= k.deskripsi_metode || '' %></p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:20px">
+        <div style="text-align:center;padding:16px;background:#f0fdf4;border-radius:10px">
+          <i class="fas fa-graduation-cap" style="color:#16a34a;font-size:1.4rem;margin-bottom:8px;display:block"></i>
+          <div style="font-size:.8rem;font-weight:700;color:#15803d">Edukasi Interaktif</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#eff6ff;border-radius:10px">
+          <i class="fas fa-chart-line" style="color:#2563eb;font-size:1.4rem;margin-bottom:8px;display:block"></i>
+          <div style="font-size:.8rem;font-weight:700;color:#1d4ed8">Simulasi Risiko</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#fdf4ff;border-radius:10px">
+          <i class="fas fa-clipboard-list" style="color:#9333ea;font-size:1.4rem;margin-bottom:8px;display:block"></i>
+          <div style="font-size:.8rem;font-weight:700;color:#7e22ce">Survei Berkala</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#fff7ed;border-radius:10px">
+          <i class="fas fa-users" style="color:#ea580c;font-size:1.4rem;margin-bottom:8px;display:block"></i>
+          <div style="font-size:.8rem;font-weight:700;color:#c2410c">Monitoring Pekerja</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Institusi -->
+    <div class="content-card" style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <i class="fas fa-university" style="color:#7c3aed;font-size:1.3rem"></i>
+        <h3 style="margin:0;font-size:1.05rem;color:#111827">Dukungan Institusi</h3>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;padding:20px 24px;background:linear-gradient(135deg,#fdf4ff,#eff6ff);border-radius:14px;border:1px solid #e9d5ff">
+        <div style="width:56px;height:56px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="fas fa-university" style="color:#fff;font-size:1.4rem"></i>
+        </div>
+        <div>
+          <div style="font-weight:800;color:#111827;font-size:1rem;margin-bottom:2px"><%= k.institusi_nama || 'Sarjana Terapan Keselamatan dan Kesehatan Kerja' %></div>
+          <div style="color:#6d28d9;font-weight:600;font-size:.9rem"><%= k.institusi_fakultas || 'Sekolah Vokasi' %></div>
+          <div style="color:#6d28d9;font-weight:700;font-size:.9rem"><%= k.institusi_universitas || 'Universitas Sebelas Maret (UNS)' %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tujuan -->
+    <div class="content-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <i class="fas fa-bullseye" style="color:#ef4444;font-size:1.3rem"></i>
+        <h3 style="margin:0;font-size:1.05rem;color:#111827">Tujuan Penelitian</h3>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <% [
+          {no:1,bg:'#eff6ff',color:'#2563eb',teks: k.tujuan_1},
+          {no:2,bg:'#f0fdf4',color:'#16a34a',teks: k.tujuan_2},
+          {no:3,bg:'#fdf4ff',color:'#9333ea',teks: k.tujuan_3},
+          {no:4,bg:'#fff7ed',color:'#ea580c',teks: k.tujuan_4},
+        ].forEach(function(t){ if(!t.teks) return; %>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span style="min-width:28px;height:28px;border-radius:50%;background:<%= t.bg %>;color:<%= t.color %>;font-weight:800;font-size:.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0"><%= t.no %></span>
+          <p style="margin:0;color:#374151;line-height:1.7;font-size:.92rem"><%= t.teks %></p>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>

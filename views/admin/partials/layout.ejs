@@ -31,25 +31,67 @@
     </div>
 
     <div class="nav-group">
-      <span class="nav-group-label">Konten Halaman</span>
-      <a href="/admin/konten" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten' ? 'active':'' %>">
-        <i class="fas fa-file-lines"></i> Teks & Narasi
+      <span class="nav-group-label">Halaman — Home</span>
+      <a href="/admin/konten?halaman=home" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten-home' ? 'active':'' %>">
+        <i class="fas fa-house"></i> Konten Home
       </a>
-      <a href="/admin/db-scale" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='db-scale' ? 'active':'' %>">
-        <i class="fas fa-volume-high"></i> Skala Kebisingan (dB)
+      <a href="/admin/testimoni" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='testimoni' ? 'active':'' %>">
+        <i class="fas fa-comments"></i> Testimoni
       </a>
     </div>
 
     <div class="nav-group">
-      <span class="nav-group-label">Fitur Interaktif</span>
+      <span class="nav-group-label">Halaman — Edukasi</span>
+      <a href="/admin/konten?halaman=kebisingan" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten-kebisingan' ? 'active':'' %>">
+        <i class="fas fa-volume-high"></i> Tentang Kebisingan
+      </a>
+      <a href="/admin/db-scale" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='db-scale' ? 'active':'' %>">
+        <i class="fas fa-sliders"></i> Skala Kebisingan (dB)
+      </a>
+      <a href="/admin/konten?halaman=earplug" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten-earplug' ? 'active':'' %>">
+        <i class="fas fa-headphones"></i> Earplug
+      </a>
+      <a href="/admin/informasi" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='informasi' ? 'active':'' %>">
+        <i class="fas fa-newspaper"></i> Informasi & Berita
+      </a>
       <a href="/admin/cara-pakai" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='cara-pakai' ? 'active':'' %>">
-        <i class="fas fa-list-check"></i> Langkah Cara Pakai
+        <i class="fas fa-list-check"></i> Cara Pakai
+      </a>
+      <a href="/admin/perbandingan" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='perbandingan' ? 'active':'' %>">
+        <i class="fas fa-scale-balanced"></i> Perbandingan APD
+      </a>
+      <a href="/admin/konten?halaman=cara-pakai" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten-cara-pakai' ? 'active':'' %>">
+        <i class="fas fa-broom"></i> Perawatan Earplug
+      </a>
+      <a href="/admin/edukasi" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='edukasi' ? 'active':'' %>">
+        <i class="fas fa-play-circle"></i> Video Edukasi
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Halaman — Simulasi & Cek Diri</span>
+      <a href="/admin/konten?halaman=simulasi" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten-simulasi' ? 'active':'' %>">
+        <i class="fas fa-chart-area"></i> Simulasi Risiko
       </a>
       <a href="/admin/quiz" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='quiz' ? 'active':'' %>">
-        <i class="fas fa-clipboard-question"></i> Kuesioner Cek Diri
+        <i class="fas fa-clipboard-question"></i> Cek Diri
       </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Halaman — Motivasi</span>
       <a href="/admin/pengingat" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='pengingat' ? 'active':'' %>">
         <i class="fas fa-star"></i> Pesan Motivasi
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Halaman — Perusahaan</span>
+      <a href="/admin/konten?halaman=perusahaan" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='konten-perusahaan' ? 'active':'' %>">
+        <i class="fas fa-building"></i> Konten Perusahaan
+      </a>
+      <a href="/admin/sop" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='sop' ? 'active':'' %>">
+        <i class="fas fa-file-contract"></i> SOP Perusahaan
       </a>
     </div>
 
@@ -61,22 +103,18 @@
       <a href="/admin/survei" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='survei' ? 'active':'' %>">
         <i class="fas fa-database"></i> Bank Soal
       </a>
-    </div>
-
-    <div class="nav-group">
-      <span class="nav-group-label">Edukasi</span>
-      <a href="/admin/edukasi" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='edukasi' ? 'active':'' %>">
-        <i class="fas fa-play-circle"></i> Video Edukasi
+      <a href="/admin/survei-kategori" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='survei-kategori' ? 'active':'' %>">
+        <i class="fas fa-tags"></i> Kategori Soal
       </a>
     </div>
 
     <div class="nav-group">
-      <span class="nav-group-label">Konten Dinamis</span>
-      <a href="/admin/testimoni" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='testimoni' ? 'active':'' %>">
-        <i class="fas fa-comments"></i> Testimoni
+      <span class="nav-group-label">Pengaturan</span>
+      <a href="/admin/tentang" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='tentang-admin' ? 'active':'' %>">
+        <i class="fas fa-info-circle"></i> Halaman Tentang
       </a>
-      <a href="/admin/sop" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='sop' ? 'active':'' %>">
-        <i class="fas fa-file-contract"></i> SOP Perusahaan
+      <a href="/admin/sosmed" class="nav-item <%= typeof activePage !== 'undefined' && activePage==='sosmed' ? 'active':'' %>">
+        <i class="fas fa-share-nodes"></i> Sosial Media
       </a>
     </div>
 

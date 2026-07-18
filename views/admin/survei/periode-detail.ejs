@@ -70,17 +70,23 @@
       <tr>
         <th style="width:44px">#</th>
         <th>Pertanyaan</th>
+        <th>Kategori / Domain</th>
         <th>Tipe</th>
         <th>Status</th>
       </tr>
     </thead>
     <tbody>
       ${pertanyaan.length === 0
-        ? `<tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:32px">Belum ada pertanyaan dipilih</td></tr>`
+        ? `<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:32px">Belum ada pertanyaan dipilih</td></tr>`
         : pertanyaan.map((p, i) => `
         <tr>
           <td>${i+1}</td>
-          <td style="max-width:420px"><div class="cell-name" style="white-space:normal">${p.pertanyaan}</div></td>
+          <td style="max-width:340px"><div class="cell-name" style="white-space:normal">${p.pertanyaan}</div></td>
+          <td>
+            ${p.kategori_nama
+              ? `<span style="background:#ede9fe;color:#6d28d9;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-block;line-height:1.4">${p.kategori_nama}</span>`
+              : `<span style="color:#d1d5db">—</span>`}
+          </td>
           <td><span class="badge ${p.tipe==='radio'?'badge-purple':p.tipe==='scale'?'badge-orange':'badge-gray'}">${tipeLabel[p.tipe]||p.tipe}</span></td>
           <td><span class="badge ${p.is_active?'badge-green':'badge-gray'}">${p.is_active?'Aktif':'Nonaktif'}</span></td>
         </tr>`).join('')}

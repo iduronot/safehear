@@ -1,21 +1,59 @@
 <%
   pageTitle  = 'Detail Survei';
   activePage = 'riwayat';
+
+  const nilaiPembagi = parseFloat(hasil.nilai_pembagi) || 100;
+  const totalSkor    = parseFloat(hasil.total_skor) || 0;
+  const skorPersen   = nilaiPembagi > 0 ? Math.round(totalSkor / nilaiPembagi * 100) : 0;
+  const skorColor    = skorPersen >= 80 ? '#16a34a' : skorPersen >= 60 ? '#f97316' : '#ef4444';
+  const skorBg       = skorPersen >= 80 ? '#dcfce7' : skorPersen >= 60 ? '#fff7ed' : '#fef2f2';
+  const skorLabel    = skorPersen >= 80 ? 'Baik' : skorPersen >= 60 ? 'Cukup' : 'Perlu Peningkatan';
+  const hasSkor      = hasil.periode_id && hasil.nilai_pembagi != null;
+
   body = `
 <div class="page-header">
-  <h1><i class="fas fa-file-lines" style="color:#2563eb"></i> Detail Survei #${hasil.id}</h1>
-  <p>Diisi pada: ${new Date(hasil.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})} pukul ${new Date(hasil.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB</p>
+  <div>
+    <h1><i class="fas fa-file-lines" style="color:#2563eb"></i> Detail Survei #${hasil.id}</h1>
+    <p>Diisi pada: ${new Date(hasil.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})} pukul ${new Date(hasil.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB</p>
+  </div>
+  <a href="/pekerja/riwayat" class="btn btn-gray"><i class="fas fa-arrow-left"></i> Kembali</a>
 </div>
 
+${hasil.periode_nama ? `
+<div style="background:#f0f7ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+  <div style="flex:1;min-width:160px">
+    <div style="font-size:.72rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.05em">Periode Survei</div>
+    <div style="font-size:.95rem;font-weight:600;color:#111827;margin-top:2px">${hasil.periode_nama}</div>
+  </div>
+  ${hasSkor ? `
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="text-align:right">
+      <div style="font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase">Total Poin</div>
+      <div style="font-size:1.1rem;font-weight:800;color:#111827">${totalSkor.toFixed(1)} <span style="font-size:.8rem;font-weight:400;color:#6b7280">/ ${nilaiPembagi}</span></div>
+    </div>
+    <div style="background:${skorBg};border-radius:12px;padding:10px 20px;text-align:center;min-width:80px">
+      <div style="font-size:1.8rem;font-weight:900;color:${skorColor};line-height:1">${skorPersen}%</div>
+      <div style="font-size:.7rem;font-weight:700;color:${skorColor};margin-top:2px">${skorLabel}</div>
+    </div>
+  </div>` : ''}
+</div>` : ''}
+
 <div class="card">
-  ${jawaban.map((j, i) => `
+  ${jawaban.map((j, i) => {
+    const nilaiJwb  = j.nilai_jawaban !== null ? parseFloat(j.nilai_jawaban) : null;
+    const nilaiMaks = j.nilai_maks    !== null ? parseFloat(j.nilai_maks)    : null;
+    const hasNilai  = nilaiJwb !== null && j.tipe === 'radio';
+    return `
   <div style="margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid #f3f4f6">
-    <div style="font-size:.75rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Pertanyaan ${i+1}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div style="font-size:.75rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em">Pertanyaan ${i+1}</div>
+      ${hasNilai ? `<span style="background:#f0f7ff;border:1px solid #bfdbfe;border-radius:6px;padding:2px 10px;font-size:.78rem;font-weight:700;color:#1d4ed8">${nilaiJwb} / ${nilaiMaks !== null ? nilaiMaks : '?'} poin</span>` : ''}
+    </div>
     <div style="font-size:.95rem;font-weight:600;color:#111827;margin-bottom:10px">${j.pertanyaan}</div>
     <div style="background:#f0f7ff;border-left:4px solid #2563eb;padding:10px 16px;border-radius:0 8px 8px 0;font-size:.9rem;color:#1e40af">
       ${j.jawaban || '<span style="color:#9ca3af;font-style:italic">Tidak dijawab</span>'}
     </div>
-  </div>`).join('')}
+  </div>`;}).join('')}
 
   <div style="display:flex;gap:12px;justify-content:flex-end;padding-top:8px">
     <a href="/pekerja/riwayat" class="btn btn-gray"><i class="fas fa-arrow-left"></i> Kembali</a>

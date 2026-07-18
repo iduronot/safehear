@@ -6,6 +6,13 @@
   const katBg    = { bulanan:'#dbeafe', triwulan:'#ede9fe', semesteran:'#cffafe', tahunan:'#dcfce7', khusus:'#fff7ed' };
   const kat = info.periode_kategori || 'khusus';
 
+  const nilaiPembagi   = parseFloat(info.nilai_pembagi) || 100;
+  const totalSkor      = parseFloat(info.total_skor) || 0;
+  const skorPersen     = nilaiPembagi > 0 ? Math.round(totalSkor / nilaiPembagi * 100) : 0;
+  const skorColor      = skorPersen >= 80 ? '#16a34a' : skorPersen >= 60 ? '#f97316' : '#ef4444';
+  const skorBg         = skorPersen >= 80 ? '#dcfce7' : skorPersen >= 60 ? '#fff7ed' : '#fef2f2';
+  const skorLabel      = skorPersen >= 80 ? 'Baik' : skorPersen >= 60 ? 'Cukup' : 'Perlu Peningkatan';
+
   body = `
 <div class="page-header">
   <div>
@@ -16,11 +23,22 @@
 </div>
 
 ${info.periode_nama ? `
-<div style="background:${katBg[kat]||'#dbeafe'};border:1.5px solid ${katColor[kat]||'#2563eb'}33;border-radius:10px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+<div style="background:${katBg[kat]||'#dbeafe'};border:1.5px solid ${katColor[kat]||'#2563eb'}33;border-radius:10px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
   <i class="fas fa-calendar-alt" style="color:${katColor[kat]||'#2563eb'};font-size:1.1rem"></i>
-  <div>
+  <div style="flex:1">
     <div style="font-size:.72rem;font-weight:700;color:${katColor[kat]||'#2563eb'};text-transform:uppercase;letter-spacing:.05em">${katLabel[kat]||kat}</div>
     <div style="font-size:.92rem;font-weight:600;color:#111827">${info.periode_nama}</div>
+  </div>
+  <!-- Skor -->
+  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0">
+    <div style="text-align:center">
+      <div style="font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Total Poin</div>
+      <div style="font-size:1.4rem;font-weight:800;color:#111827;line-height:1">${totalSkor.toFixed(1)} <span style="font-size:.8rem;font-weight:500;color:#6b7280">/ ${nilaiPembagi}</span></div>
+    </div>
+    <div style="text-align:center;background:${skorBg};border-radius:12px;padding:10px 18px">
+      <div style="font-size:2rem;font-weight:900;color:${skorColor};line-height:1">${skorPersen}%</div>
+      <div style="font-size:.72rem;font-weight:700;color:${skorColor};margin-top:2px">${skorLabel}</div>
+    </div>
   </div>
 </div>` : ''}
 
@@ -39,19 +57,38 @@ ${info.periode_nama ? `
       <div><span style="color:#6b7280">Bagian:</span><br><strong>${info.bagian||'-'}</strong></div>
       <div><span style="color:#6b7280">Jabatan:</span><br><strong>${info.jabatan||'-'}</strong></div>
     </div>
+    ${info.periode_nama ? `
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e5e7eb">
+      <div style="font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:8px">Skor</div>
+      <div style="background:${skorBg};border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:1.8rem;font-weight:900;color:${skorColor}">${skorPersen}%</div>
+        <div style="font-size:.75rem;color:${skorColor};font-weight:600">${skorLabel}</div>
+        <div style="font-size:.72rem;color:#6b7280;margin-top:4px">${totalSkor.toFixed(1)} / ${nilaiPembagi} poin</div>
+      </div>
+    </div>` : ''}
   </div>
 
   <div class="form-card">
     ${jawaban.length === 0
       ? `<div style="text-align:center;padding:32px;color:#9ca3af"><i class="fas fa-inbox" style="font-size:2rem;display:block;margin-bottom:10px"></i>Tidak ada jawaban</div>`
-      : jawaban.map((j, i) => `
+      : jawaban.map((j, i) => {
+          const nilaiJwb  = j.nilai_jawaban !== null ? parseFloat(j.nilai_jawaban) : null;
+          const nilaiMaks = j.nilai_maks    !== null ? parseFloat(j.nilai_maks)    : null;
+          const hasNilai  = nilaiJwb !== null && j.tipe === 'radio';
+          return `
     <div style="margin-bottom:20px;padding-bottom:20px;${i < jawaban.length-1 ? 'border-bottom:1px solid #f3f4f6' : ''}">
-      <div style="font-size:.72rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Pertanyaan ${i+1}</div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:5px">
+        <div style="font-size:.72rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em">Pertanyaan ${i+1}</div>
+        ${hasNilai ? `
+        <div style="flex-shrink:0;background:#f0f7ff;border:1.5px solid #bfdbfe;border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:700;color:#1d4ed8">
+          ${nilaiJwb} / ${nilaiMaks !== null ? nilaiMaks : '?'} poin
+        </div>` : ''}
+      </div>
       <div style="font-size:.92rem;font-weight:600;color:#111827;margin-bottom:8px">${j.pertanyaan}</div>
       <div style="background:#f0f7ff;border-left:4px solid #2563eb;padding:9px 14px;border-radius:0 8px 8px 0;font-size:.88rem;color:#1e40af">
         ${j.jawaban || '<span style="color:#9ca3af;font-style:italic">Tidak dijawab</span>'}
       </div>
-    </div>`).join('')}
+    </div>`}).join('')}
   </div>
 
 </div>

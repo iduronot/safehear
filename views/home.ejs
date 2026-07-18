@@ -7,9 +7,12 @@
     <div class="hero-badge"><i class="fas fa-ear-deaf"></i> Perlindungan Pendengaran</div>
     <h1><%= k.hero_judul || 'Lindungi Pendengaran Anda dari Kebisingan Industri' %></h1>
     <p><%- (k.hero_subjudul || 'Kebisingan di tempat kerja dapat menyebabkan gangguan pendengaran <strong>permanen</strong>. Gunakan earplug setiap hari.') %></p>
-    <div class="hero-actions">
-      <a href="/simulasi" class="btn btn-primary btn-lg"><i class="fas fa-chart-line"></i> Pelajari Risiko</a>
-      <a href="/cara-pakai" class="btn btn-outline btn-lg"><i class="fas fa-play-circle"></i> Cara Pakai Earplug</a>
+    <div style="margin-bottom:48px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:14px">
+        <a href="/simulasi" class="btn btn-primary btn-lg" style="flex:1;justify-content:center"><i class="fas fa-chart-line"></i> Pelajari Risiko</a>
+        <a href="/cara-pakai" class="btn btn-outline btn-lg" style="flex:1;justify-content:center"><i class="fas fa-play-circle"></i> Cara Pakai Earplug</a>
+      </div>
+      <a href="/pekerja/login" class="btn btn-outline btn-lg" style="background:#16a34a;border-color:#16a34a;color:#fff;justify-content:center"><i class="fas fa-user-tie"></i> Portal Pekerja</a>
     </div>
     <div class="hero-stats">
       <% stats.forEach(function(s, i) { %>
@@ -170,7 +173,7 @@
       <i class="fas fa-triangle-exclamation"></i>
       <div>
         <strong>Tahukah Anda?</strong>
-        <p>Gangguan pendengaran akibat kebisingan bersifat <u>permanen dan tidak dapat disembuhkan</u>. Satu-satunya cara adalah <strong>pencegahan</strong>.</p>
+        <p><%= k.banner_tahukah || 'Gangguan pendengaran akibat kebisingan bersifat permanen dan tidak dapat disembuhkan. Satu-satunya cara adalah pencegahan.' %></p>
       </div>
       <a href="/simulasi" class="btn btn-white">Lihat Simulasi</a>
     </div>

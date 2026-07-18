@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ override: true });
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -19,6 +19,17 @@ app.use(session({
   saveUninitialized: false,
   cookie: { maxAge: 8 * 60 * 60 * 1000 } // 8 jam
 }));
+
+// Inject sosmed ke semua public views via res.locals
+app.use(async (req, res, next) => {
+  if (!req.path.startsWith('/admin') && !req.path.startsWith('/pekerja')) {
+    try {
+      const [sosmed] = await db.query('SELECT * FROM sosial_media WHERE is_active=1 ORDER BY urutan, id');
+      res.locals.sosmed = sosmed;
+    } catch (e) { res.locals.sosmed = []; }
+  }
+  next();
+});
 
 // Admin routes
 app.use('/admin', adminRouter);
@@ -51,10 +62,25 @@ app.get('/earplug', async (req, res) => {
   res.render('earplug', { page: 'earplug', k });
 });
 
+app.get('/tentang', async (req, res) => {
+  const [rows] = await db.query("SELECT kunci,nilai FROM halaman_konten WHERE halaman='tentang'");
+  const k = {};
+  rows.forEach(r => k[r.kunci] = r.nilai);
+  res.render('tentang', { page: 'tentang', k });
+});
+
+app.get('/perbandingan', async (req, res) => {
+  const [apd] = await db.query('SELECT * FROM perbandingan_apd WHERE is_active=1 ORDER BY urutan, id');
+  res.render('perbandingan', { page: 'perbandingan', apd });
+});
+
 app.get('/cara-pakai', async (req, res) => {
   const [langkah] = await db.query('SELECT * FROM cara_pakai_langkah WHERE is_active=1 ORDER BY nomor');
   const [kesalahan] = await db.query('SELECT * FROM cara_pakai_kesalahan WHERE is_active=1 ORDER BY urutan');
-  res.render('cara-pakai', { page: 'cara-pakai', langkah, kesalahan });
+  const [konten] = await db.query("SELECT kunci,nilai FROM halaman_konten WHERE halaman='cara-pakai'");
+  const k = {};
+  konten.forEach(c => k[c.kunci] = c.nilai);
+  res.render('cara-pakai', { page: 'cara-pakai', langkah, kesalahan, k });
 });
 
 app.get('/simulasi', async (req, res) => {
@@ -84,9 +110,52 @@ app.get('/perusahaan', async (req, res) => {
   res.render('perusahaan', { page: 'perusahaan', sopItems, k });
 });
 
+app.get('/informasi', async (req, res) => {
+  const [rows] = await db.query('SELECT * FROM informasi WHERE is_published=1 ORDER BY urutan,created_at DESC');
+  res.render('informasi', { page: 'informasi', rows });
+});
+app.get('/informasi/:slug', async (req, res) => {
+  const [[info]] = await db.query('SELECT * FROM informasi WHERE slug=? AND is_published=1', [req.params.slug]);
+  if (!info) return res.redirect('/informasi');
+  const [lainnya] = await db.query('SELECT id,judul,slug FROM informasi WHERE is_published=1 AND id!=? ORDER BY urutan,created_at DESC LIMIT 5', [info.id]);
+  res.render('informasi-detail', { page: 'informasi', info, lainnya });
+});
+
 app.get('/testimoni', async (req, res) => {
   const [testi] = await db.query('SELECT * FROM testimoni WHERE is_approved=1 ORDER BY urutan,id');
   res.render('testimoni', { page: 'testimoni', testi });
+});
+// Rate limiter sederhana in-memory: maks 3 submit per IP per jam
+const testiRateMap = new Map();
+function testiRateLimit(req, res, next) {
+  const ip = req.ip || req.connection.remoteAddress;
+  const now = Date.now();
+  const window = 60 * 60 * 1000; // 1 jam
+  const max = 3;
+  const entry = testiRateMap.get(ip) || { count: 0, start: now };
+  if (now - entry.start > window) { entry.count = 0; entry.start = now; }
+  entry.count++;
+  testiRateMap.set(ip, entry);
+  if (entry.count > max) return res.status(429).json({ ok: false, msg: 'Terlalu banyak kiriman. Coba lagi dalam 1 jam.' });
+  next();
+}
+// Bersihkan map setiap jam agar tidak penuh
+setInterval(() => {
+  const now = Date.now();
+  testiRateMap.forEach((v, k) => { if (now - v.start > 60 * 60 * 1000) testiRateMap.delete(k); });
+}, 60 * 60 * 1000);
+
+app.post('/testimoni', testiRateLimit, async (req, res) => {
+  const { nama, jabatan, perusahaan, pesan, rating, website } = req.body;
+  // Honeypot: field "website" harus kosong — bot biasanya mengisi semua field
+  if (website) return res.status(400).json({ ok: false, msg: 'Terdeteksi sebagai bot.' });
+  if (!nama || !pesan) return res.status(400).json({ ok: false, msg: 'Nama dan cerita wajib diisi.' });
+  if (nama.length > 100 || pesan.length > 1000) return res.status(400).json({ ok: false, msg: 'Input terlalu panjang.' });
+  await db.query(
+    'INSERT INTO testimoni (nama, jabatan, perusahaan, pesan, rating, is_approved, is_featured, urutan) VALUES (?,?,?,?,?,0,0,99)',
+    [nama.trim(), jabatan||'', perusahaan||'', pesan.trim(), parseInt(rating)||5]
+  );
+  res.json({ ok: true });
 });
 
 app.get('/edukasi', async (req, res) => {

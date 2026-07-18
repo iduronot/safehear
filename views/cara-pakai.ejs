@@ -18,19 +18,62 @@
         <!-- Langkah dari DB -->
         <div class="content-card">
           <h2><i class="fas fa-shoe-prints" style="color:#3b82f6"></i> Langkah Pemasangan yang Benar</h2>
-          <div class="steps-container">
-            <% langkah.forEach(function(l) { %>
-            <div class="step-item">
-              <div class="step-num"><%= l.nomor %></div>
-              <div class="step-content">
-                <h4><%= l.judul %></h4>
-                <p><%= l.deskripsi %></p>
-                <div class="step-icon-bg"><i class="<%= l.ikon %>"></i></div>
-              </div>
-            </div>
-            <% }); %>
+
+          <!-- Tab buttons -->
+          <div class="jenis-tabs" style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+            <button class="jenis-tab active" data-jenis="Busa" onclick="switchTab(this,'Busa')"
+              style="padding:8px 18px;border-radius:20px;border:2px solid #3b82f6;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;font-size:.88rem">
+              <i class="fas fa-circle-notch"></i> Busa
+            </button>
+            <button class="jenis-tab" data-jenis="Silikon" onclick="switchTab(this,'Silikon')"
+              style="padding:8px 18px;border-radius:20px;border:2px solid #8b5cf6;background:transparent;color:#8b5cf6;font-weight:700;cursor:pointer;font-size:.88rem">
+              <i class="fas fa-droplet"></i> Silikon
+            </button>
+            <button class="jenis-tab" data-jenis="Earmuff" onclick="switchTab(this,'Earmuff')"
+              style="padding:8px 18px;border-radius:20px;border:2px solid #f97316;background:transparent;color:#f97316;font-weight:700;cursor:pointer;font-size:.88rem">
+              <i class="fas fa-headphones"></i> Earmuff
+            </button>
           </div>
+
+          <% const jenisGroups = {}; langkah.forEach(function(l){ const j=l.jenis||'Busa'; if(!jenisGroups[j]) jenisGroups[j]=[]; jenisGroups[j].push(l); }); %>
+          <% ['Busa','Silikon','Earmuff'].forEach(function(jenis){ %>
+          <div class="steps-panel" data-jenis="<%= jenis %>" style="<%= jenis==='Busa'?'':'display:none' %>">
+            <% if(jenisGroups[jenis] && jenisGroups[jenis].length > 0){ %>
+            <div class="steps-container">
+              <% jenisGroups[jenis].forEach(function(l){ %>
+              <div class="step-item">
+                <div class="step-num"><%= l.nomor %></div>
+                <div class="step-content">
+                  <h4><%= l.judul %></h4>
+                  <p><%= l.deskripsi %></p>
+                  <div class="step-icon-bg"><i class="<%= l.ikon %>"></i></div>
+                </div>
+              </div>
+              <% }); %>
+            </div>
+            <% } else { %>
+            <div style="text-align:center;padding:40px 20px;color:#94a3b8">
+              <i class="fas fa-info-circle" style="font-size:2rem;margin-bottom:12px;display:block"></i>
+              <p>Belum ada panduan untuk jenis <strong><%= jenis %></strong>.</p>
+            </div>
+            <% } %>
+          </div>
+          <% }); %>
         </div>
+
+        <script>
+        const tabColors = { Busa: '#3b82f6', Silikon: '#8b5cf6', Earmuff: '#f97316' };
+        function switchTab(btn, jenis) {
+          document.querySelectorAll('.jenis-tab').forEach(b => {
+            const c = tabColors[b.dataset.jenis];
+            b.style.background = 'transparent'; b.style.color = c;
+          });
+          btn.style.background = tabColors[jenis]; btn.style.color = '#fff';
+          document.querySelectorAll('.steps-panel').forEach(p => {
+            p.style.display = p.dataset.jenis === jenis ? '' : 'none';
+          });
+        }
+        </script>
 
         <!-- Kesalahan dari DB -->
         <% if(kesalahan.length > 0) { %>
@@ -50,26 +93,26 @@
         </div>
         <% } %>
 
-        <!-- Perawatan (statis) -->
+        <!-- Perawatan -->
         <div class="content-card">
           <h2><i class="fas fa-broom" style="color:#22c55e"></i> Perawatan Earplug</h2>
           <div class="care-grid">
             <div class="care-item care-do">
               <h4><i class="fas fa-check-circle"></i> Yang Harus Dilakukan</h4>
               <ul>
-                <li>Simpan earplug di wadah/kotak yang bersih</li>
-                <li>Bersihkan earplug reusable dengan air hangat & sabun</li>
-                <li>Keringkan sempurna sebelum disimpan</li>
-                <li>Ganti foam earplug setiap hari</li>
+                <li><%= k.perawatan_lakukan_1 || 'Simpan earplug di wadah/kotak yang bersih' %></li>
+                <li><%= k.perawatan_lakukan_2 || 'Bersihkan earplug reusable dengan air hangat & sabun' %></li>
+                <li><%= k.perawatan_lakukan_3 || 'Keringkan sempurna sebelum disimpan' %></li>
+                <li><%= k.perawatan_lakukan_4 || 'Ganti foam earplug setiap hari' %></li>
               </ul>
             </div>
             <div class="care-item care-dont">
               <h4><i class="fas fa-times-circle"></i> Yang Harus Dihindari</h4>
               <ul>
-                <li>Jangan memakai earplug yang sudah keras/kaku</li>
-                <li>Jangan berbagi earplug dengan orang lain</li>
-                <li>Jangan menyimpan di saku tanpa wadah</li>
-                <li>Jangan gunakan jika ada luka di telinga</li>
+                <li><%= k.perawatan_hindari_1 || 'Jangan memakai earplug yang sudah keras/kaku' %></li>
+                <li><%= k.perawatan_hindari_2 || 'Jangan berbagi earplug dengan orang lain' %></li>
+                <li><%= k.perawatan_hindari_3 || 'Jangan menyimpan di saku tanpa wadah' %></li>
+                <li><%= k.perawatan_hindari_4 || 'Jangan gunakan jika ada luka di telinga' %></li>
               </ul>
             </div>
           </div>

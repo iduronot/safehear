@@ -33,31 +33,31 @@
           <div class="earplug-types">
             <div class="earplug-type-card">
               <div class="earplug-visual foam">
-                <i class="fas fa-plug-circle-check"></i>
+                <i class="fas fa-circle-notch"></i>
               </div>
-              <h3>Foam / Busa</h3>
-              <span class="badge badge-orange">Sekali Pakai</span>
+              <h3><%= k.jenis_1_nama || 'Foam / Busa' %></h3>
+              <span class="badge badge-orange"><%= k.jenis_1_badge || 'Sekali Pakai' %></span>
               <ul>
-                <li><i class="fas fa-check"></i> Harga murah & mudah didapat</li>
-                <li><i class="fas fa-check"></i> NRR (Noise Reduction Rating) tinggi</li>
-                <li><i class="fas fa-check"></i> Nyaman untuk telinga kebanyakan</li>
-                <li><i class="fas fa-times" style="color:#ef4444"></i> Tidak bisa dipakai ulang</li>
+                <li><i class="fas fa-check"></i> <%= k.jenis_1_pro1 || 'Harga murah & mudah didapat' %></li>
+                <li><i class="fas fa-check"></i> <%= k.jenis_1_pro2 || 'NRR (Noise Reduction Rating) tinggi' %></li>
+                <li><i class="fas fa-check"></i> <%= k.jenis_1_pro3 || 'Nyaman untuk telinga kebanyakan' %></li>
+                <li><i class="fas fa-times" style="color:#ef4444"></i> <%= k.jenis_1_kontra || 'Tidak bisa dipakai ulang' %></li>
               </ul>
-              <p class="earplug-best">✅ Terbaik untuk: penggunaan sehari-hari di industri</p>
+              <p class="earplug-best">✅ Terbaik untuk: <%= k.jenis_1_best || 'penggunaan sehari-hari di industri' %></p>
             </div>
             <div class="earplug-type-card">
               <div class="earplug-visual reusable">
-                <i class="fas fa-recycle"></i>
+                <i class="fas fa-droplet"></i>
               </div>
-              <h3>Reusable / Karet</h3>
-              <span class="badge badge-green">Dapat Digunakan Ulang</span>
+              <h3><%= k.jenis_2_nama || 'Reusable / Karet' %></h3>
+              <span class="badge badge-green"><%= k.jenis_2_badge || 'Dapat Digunakan Ulang' %></span>
               <ul>
-                <li><i class="fas fa-check"></i> Tahan lama, ekonomis</li>
-                <li><i class="fas fa-check"></i> Mudah dibersihkan</li>
-                <li><i class="fas fa-check"></i> Ada tali penghubung anti hilang</li>
-                <li><i class="fas fa-times" style="color:#ef4444"></i> Perlu perawatan rutin</li>
+                <li><i class="fas fa-check"></i> <%= k.jenis_2_pro1 || 'Tahan lama, ekonomis' %></li>
+                <li><i class="fas fa-check"></i> <%= k.jenis_2_pro2 || 'Mudah dibersihkan' %></li>
+                <li><i class="fas fa-check"></i> <%= k.jenis_2_pro3 || 'Ada tali penghubung anti hilang' %></li>
+                <li><i class="fas fa-times" style="color:#ef4444"></i> <%= k.jenis_2_kontra || 'Perlu perawatan rutin' %></li>
               </ul>
-              <p class="earplug-best">✅ Terbaik untuk: penggunaan jangka panjang</p>
+              <p class="earplug-best">✅ Terbaik untuk: <%= k.jenis_2_best || 'penggunaan jangka panjang' %></p>
             </div>
           </div>
         </div>
@@ -68,23 +68,23 @@
           <div class="benefits-grid">
             <div class="benefit-item">
               <div class="benefit-icon" style="background:#F0FDF4;color:#22c55e"><i class="fas fa-ear-listen"></i></div>
-              <h4>Melindungi Pendengaran</h4>
-              <p>Mencegah kerusakan permanen pada sel rambut di koklea akibat paparan suara keras.</p>
+              <h4><%= k.manfaat_1_judul || 'Melindungi Pendengaran' %></h4>
+              <p><%= k.manfaat_1_teks || 'Mencegah kerusakan permanen pada sel rambut di koklea akibat paparan suara keras.' %></p>
             </div>
             <div class="benefit-item">
               <div class="benefit-icon" style="background:#EFF6FF;color:#3b82f6"><i class="fas fa-brain"></i></div>
-              <h4>Meningkatkan Konsentrasi</h4>
-              <p>Mengurangi gangguan suara sehingga pekerja dapat lebih fokus dan produktif.</p>
+              <h4><%= k.manfaat_2_judul || 'Meningkatkan Konsentrasi' %></h4>
+              <p><%= k.manfaat_2_teks || 'Mengurangi gangguan suara sehingga pekerja dapat lebih fokus dan produktif.' %></p>
             </div>
             <div class="benefit-item">
               <div class="benefit-icon" style="background:#FFF7ED;color:#f97316"><i class="fas fa-heart-pulse"></i></div>
-              <h4>Mengurangi Stres</h4>
-              <p>Kebisingan adalah pemicu stres. Earplug membantu menjaga kesejahteraan mental pekerja.</p>
+              <h4><%= k.manfaat_3_judul || 'Mengurangi Stres' %></h4>
+              <p><%= k.manfaat_3_teks || 'Kebisingan adalah pemicu stres. Earplug membantu menjaga kesejahteraan mental pekerja.' %></p>
             </div>
             <div class="benefit-item">
               <div class="benefit-icon" style="background:#FDF4FF;color:#a855f7"><i class="fas fa-shield-halved"></i></div>
-              <h4>Pemenuhan K3</h4>
-              <p>Memenuhi kewajiban penggunaan APD sesuai regulasi Keselamatan dan Kesehatan Kerja.</p>
+              <h4><%= k.manfaat_4_judul || 'Pemenuhan K3' %></h4>
+              <p><%= k.manfaat_4_teks || 'Memenuhi kewajiban penggunaan APD sesuai regulasi Keselamatan dan Kesehatan Kerja.' %></p>
             </div>
           </div>
         </div>

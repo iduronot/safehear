@@ -2,7 +2,166 @@
   title = 'Hasil Survei — ' + periode.nama;
   activePage = 'survei-periode';
   const katLabel = { bulanan:'Bulanan', triwulan:'Triwulan', semesteran:'Semesteran', tahunan:'Tahunan', khusus:'Khusus' };
-  const COLORS = ['#2563eb','#16a34a','#ea580c','#7c3aed','#0891b2','#ca8a04','#dc2626','#0d9488','#9333ea','#db2777'];
+
+  // Warna Likert 1–5 (merah → hijau)
+  const LIKERT_COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#16a34a'];
+  const LIKERT_BG     = ['#fef2f2','#fff7ed','#fefce8','#f0fdf4','#dcfce7'];
+
+  // Skor ringkasan
+  const nilaiPembagi   = parseFloat(periode.nilai_pembagi) || 100;
+  const skorList       = responden.filter(r => r.total_skor != null).map(r => parseFloat(r.total_skor)||0);
+  const rataRataSkor   = skorList.length ? (skorList.reduce((a,b)=>a+b,0)/skorList.length) : null;
+  const rataRataPersen = rataRataSkor !== null ? Math.round(rataRataSkor / nilaiPembagi * 100) : null;
+  const skorColor      = rataRataPersen === null ? '#64748b' : rataRataPersen >= 80 ? '#16a34a' : rataRataPersen >= 60 ? '#f97316' : '#ef4444';
+
+  // Deteksi apakah semua soal Likert 1-5 (opsi sama, urutan sama)
+  const isAllLikert = rekap.length > 0 && rekap.every(r =>
+    r.opsi && r.opsi.length === 5 && r.tipe === 'radio'
+  );
+  const likertLabels = isAllLikert ? rekap[0].opsi.map(o => o.teks) : null;
+
+  // Kelompokkan rekap per domain
+  const domainGroups = {};
+  rekap.forEach((r, idx) => {
+    const key = r.kategori_nama || '(Tanpa Kategori)';
+    if (!domainGroups[key]) domainGroups[key] = [];
+    domainGroups[key].push({ ...r, nomor: idx + 1 });
+  });
+
+  // HTML tabel responden
+  const respondenRows = responden.length === 0
+    ? `<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:32px">Belum ada responden</td></tr>`
+    : responden.map((r, i) => {
+        const ts  = r.total_skor != null ? parseFloat(r.total_skor) : null;
+        const prs = ts !== null ? Math.round(ts / nilaiPembagi * 100) : null;
+        const sc  = prs === null ? '#94a3b8' : prs >= 80 ? '#16a34a' : prs >= 60 ? '#f97316' : '#ef4444';
+        const sbg = prs === null ? '#f8fafc' : prs >= 80 ? '#dcfce7' : prs >= 60 ? '#fff7ed' : '#fef2f2';
+        const slbl = prs === null ? '—' : prs >= 80 ? 'Tinggi' : prs >= 60 ? 'Sedang' : 'Rendah';
+        return `<tr>
+          <td>${i+1}</td>
+          <td><div class="cell-name">${r.nama||'-'}</div><div class="cell-sub">${r.email}</div></td>
+          <td>${r.nomor_pekerja||'-'}</td>
+          <td>${r.bagian||'-'}</td>
+          <td>${r.nama_perusahaan||'-'}</td>
+          <td style="text-align:center">
+            ${prs !== null
+              ? `<div style="background:${sbg};border-radius:8px;padding:4px 10px;display:inline-block;font-size:.85rem;font-weight:700;color:${sc}">${prs}%</div>
+                 <div style="font-size:.68rem;color:#94a3b8">${slbl} · ${ts.toFixed(1)}/${nilaiPembagi}</div>`
+              : `<span style="color:#d1d5db">—</span>`}
+          </td>
+          <td><div class="cell-name" style="font-size:.82rem">${new Date(r.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</div>
+              <div class="cell-sub">${new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB</div></td>
+          <td><div class="table-actions">
+            <a href="/admin/survei-hasil/${r.id}" class="btn-action btn-edit" title="Detail Jawaban"><i class="fas fa-eye"></i></a>
+          </div></td>
+        </tr>`;
+      }).join('');
+
+  // HTML visualisasi per domain
+  let vizHtml = '';
+  let chartIdx = 0;
+  Object.entries(domainGroups).forEach(([domainNama, soalList], di) => {
+    // Rata-rata skor domain (hanya untuk Likert)
+    let domainAvg = '';
+    if (isAllLikert && responden.length > 0) {
+      const allVals = [];
+      soalList.forEach(r => {
+        const opsiList = r.opsi || [];
+        Object.entries(r.jawaban).forEach(([teks, cnt]) => {
+          const opsi = opsiList.find(o => o.teks === teks);
+          if (opsi) for (let x=0;x<cnt;x++) allVals.push(parseFloat(opsi.nilai)||0);
+        });
+      });
+      if (allVals.length) {
+        const avg = (allVals.reduce((a,b)=>a+b,0)/allVals.length).toFixed(2);
+        domainAvg = `<span style="font-size:.78rem;background:#eff6ff;color:#2563eb;font-weight:700;padding:3px 10px;border-radius:20px;margin-left:8px">Rata-rata: ${avg} / 5</span>`;
+      }
+    }
+
+    const soalCards = soalList.map(r => {
+      const labels = Object.keys(r.jawaban);
+      const data   = Object.values(r.jawaban);
+      const total  = data.reduce((a,b)=>a+b,0);
+      const cid    = 'chart_' + (chartIdx++);
+
+      if (r.tipe === 'text') {
+        return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px">
+          <div style="font-size:.7rem;font-weight:700;color:#64748b;margin-bottom:4px">No. ${r.nomor}</div>
+          <div style="font-size:.88rem;font-weight:600;color:#111827;margin-bottom:12px;line-height:1.4">${r.pertanyaan}</div>
+          <div style="display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto">
+            ${labels.filter(l=>l!=='0'||total===0).map((l,i) =>
+              `<div style="background:#f8fafc;border-left:3px solid #2563eb;padding:7px 12px;border-radius:0 7px 7px 0;font-size:.82rem;color:#334155">
+                ${l}${data[i]>1?' <span style="color:#94a3b8;font-size:.7rem">('+data[i]+'×)</span>':''}
+              </div>`).join('')}
+          </div>
+        </div>`;
+      }
+
+      // Untuk Likert: tampilkan bar per opsi dengan warna bertingkat
+      if (isAllLikert) {
+        const barRows = (r.opsi||[]).map((o, oi) => {
+          const cnt = r.jawaban[o.teks] || 0;
+          const pct = total > 0 ? (cnt/total*100) : 0;
+          const col = LIKERT_COLORS[oi] || '#64748b';
+          return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+            <div style="width:100px;font-size:.72rem;font-weight:600;color:#374151;flex-shrink:0;text-align:right">${o.teks}</div>
+            <div style="flex:1;background:#f1f5f9;border-radius:4px;overflow:hidden;height:18px">
+              <div style="height:100%;width:${pct.toFixed(1)}%;background:${col};border-radius:4px;transition:width .4s"></div>
+            </div>
+            <div style="width:52px;font-size:.72rem;color:#64748b;flex-shrink:0">${cnt} <span style="color:#94a3b8">(${pct.toFixed(0)}%)</span></div>
+          </div>`;
+        }).join('');
+        return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px">
+          <div style="font-size:.7rem;font-weight:700;color:#64748b;margin-bottom:4px">No. ${r.nomor}</div>
+          <div style="font-size:.88rem;font-weight:600;color:#111827;margin-bottom:12px;line-height:1.4">${r.pertanyaan}</div>
+          ${barRows}
+          <div style="font-size:.7rem;color:#94a3b8;margin-top:8px;text-align:right">${total} responden</div>
+        </div>`;
+      }
+
+      // Tipe radio non-Likert: bar chart via Chart.js
+      const chartColors = ['#2563eb','#16a34a','#ea580c','#7c3aed','#0891b2','#ca8a04'];
+      return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px">
+        <div style="font-size:.7rem;font-weight:700;color:#64748b;margin-bottom:4px">No. ${r.nomor}</div>
+        <div style="font-size:.88rem;font-weight:600;color:#111827;margin-bottom:12px;line-height:1.4">${r.pertanyaan}</div>
+        <canvas id="${cid}" height="100"></canvas>
+        <script>
+        window._charts=window._charts||[];
+        window._charts.push(function(){
+          new Chart(document.getElementById('${cid}').getContext('2d'),{
+            type:'bar',
+            data:{labels:${JSON.stringify(labels)},datasets:[{data:${JSON.stringify(data)},
+              backgroundColor:${JSON.stringify(chartColors.slice(0,labels.length))},borderRadius:5,borderSkipped:false}]},
+            options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.raw+' ('+Math.round(ctx.raw/${total}*100)+'%)'}}},
+              scales:{x:{beginAtZero:true,ticks:{stepSize:1}},y:{ticks:{font:{size:11}}}}}
+          });
+        });
+        </script>
+      </div>`;
+    }).join('');
+
+    vizHtml += `
+    <div style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:8px;height:8px;border-radius:50%;background:#6d28d9;flex-shrink:0"></div>
+        <span style="font-size:.82rem;font-weight:700;color:#374151">${domainNama}</span>
+        ${domainAvg}
+        <span style="font-size:.72rem;color:#94a3b8;margin-left:auto">${soalList.length} pertanyaan</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px">
+        ${soalCards}
+      </div>
+    </div>`;
+  });
+
+  // Legenda Likert (hanya jika semua Likert)
+  const likertLegend = isAllLikert ? `
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;align-items:center">
+    <span style="font-size:.72rem;font-weight:700;color:#475569;margin-right:4px">SKALA:</span>
+    ${(rekap[0]?.opsi||[]).map((o,i)=>
+      `<span style="background:${LIKERT_BG[i]};color:${LIKERT_COLORS[i]};font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid ${LIKERT_COLORS[i]}33">${o.nilai||i+1} = ${o.teks}</span>`
+    ).join('')}
+  </div>` : '';
 
   body = `
 <div class="page-header">
@@ -19,7 +178,7 @@
 </div>
 
 <!-- Stat ringkasan -->
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px">
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px">
   <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:18px 20px">
     <div style="font-size:2rem;font-weight:800;color:#2563eb">${responden.length}</div>
     <div style="font-size:.8rem;color:#64748b;margin-top:2px">Total Responden</div>
@@ -27,6 +186,11 @@
   <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:18px 20px">
     <div style="font-size:2rem;font-weight:800;color:#16a34a">${pertanyaan.length}</div>
     <div style="font-size:.8rem;color:#64748b;margin-top:2px">Pertanyaan</div>
+  </div>
+  <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:18px 20px">
+    <div style="font-size:1.4rem;font-weight:800;color:${skorColor}">${rataRataPersen !== null ? rataRataPersen+'%' : '-'}</div>
+    <div style="font-size:.8rem;color:#64748b;margin-top:2px">Rata-rata Skor</div>
+    ${rataRataSkor !== null ? '<div style="font-size:.72rem;color:#94a3b8;margin-top:2px">'+rataRataSkor.toFixed(1)+' / '+nilaiPembagi+' poin</div>' : ''}
   </div>
   <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:18px 20px">
     <div style="font-size:1.1rem;font-weight:700;color:#0f172a">${new Date(periode.tanggal_mulai).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</div>
@@ -42,18 +206,15 @@ ${responden.length === 0 ? `
 <div class="table-card" style="padding:48px;text-align:center;color:#94a3b8">
   <i class="fas fa-inbox" style="font-size:3rem;display:block;margin-bottom:14px"></i>
   <h3 style="font-weight:500">Belum ada responden untuk periode ini</h3>
-  <p style="font-size:.88rem;margin-top:6px">Data visualisasi akan muncul setelah pekerja mengisi survei.</p>
 </div>` : `
 
-<!-- Tab Menu -->
+<!-- Tab -->
 <div style="display:flex;gap:8px;margin-bottom:16px">
-  <button onclick="switchTab('responden')" id="tab-responden"
-    class="btn btn-primary" style="gap:8px">
+  <button onclick="switchTab('responden')" id="tab-responden" class="btn btn-primary">
     <i class="fas fa-list"></i> Daftar Responden
   </button>
-  <button onclick="switchTab('visualisasi')" id="tab-visualisasi"
-    class="btn btn-outline" style="gap:8px">
-    <i class="fas fa-chart-bar"></i> Visualisasi
+  <button onclick="switchTab('visualisasi')" id="tab-visualisasi" class="btn btn-outline">
+    <i class="fas fa-chart-bar"></i> Visualisasi per Domain
   </button>
 </div>
 
@@ -62,126 +223,29 @@ ${responden.length === 0 ? `
   <div class="table-card">
     <table class="admin-table">
       <thead>
-        <tr><th>#</th><th>Nama</th><th>No. Pekerja</th><th>Bagian</th><th>Perusahaan</th><th>Waktu Isi</th><th>Aksi</th></tr>
+        <tr><th>#</th><th>Nama</th><th>No. Pekerja</th><th>Bagian</th><th>Perusahaan</th>
+            <th style="text-align:center">Skor</th><th>Waktu Isi</th><th>Aksi</th></tr>
       </thead>
-      <tbody>
-        ${responden.map((r,i) => `
-        <tr>
-          <td>${i+1}</td>
-          <td><div class="cell-name">${r.nama||'-'}</div><div class="cell-sub">${r.email}</div></td>
-          <td>${r.nomor_pekerja||'-'}</td>
-          <td>${r.bagian||'-'}</td>
-          <td>${r.nama_perusahaan||'-'}</td>
-          <td><div class="cell-name" style="font-size:.82rem">${new Date(r.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</div>
-              <div class="cell-sub">${new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB</div></td>
-          <td><div class="table-actions">
-            <a href="/admin/survei-hasil/${r.id}" class="btn-action btn-edit" title="Detail Jawaban"><i class="fas fa-eye"></i></a>
-          </div></td>
-        </tr>`).join('')}
-      </tbody>
+      <tbody>${respondenRows}</tbody>
     </table>
   </div>
 </div>
 
 <!-- Panel Visualisasi -->
 <div id="panel-visualisasi" style="display:none">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-  <!-- Distribusi Bagian -->
-  <div class="table-card" style="padding:20px;margin-bottom:14px">
-    <h3 style="font-size:.82rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px">
-      <i class="fas fa-building"></i> Distribusi Responden per Bagian
-    </h3>
-    <canvas id="chartBagian" height="80"></canvas>
-  </div>
-
-  <!-- Per pertanyaan -->
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;align-items:start">
-    ${rekap.map((r, idx) => {
-      const labels = Object.keys(r.jawaban);
-      const data   = Object.values(r.jawaban);
-      const total  = data.reduce((a,b)=>a+b, 0);
-      const chartId = 'chart_' + idx;
-
-      if (r.tipe === 'text') {
-        return `
-        <div class="table-card" style="padding:20px">
-          <div style="font-size:.7rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Pertanyaan ${idx+1} · Teks Bebas</div>
-          <div style="font-size:.92rem;font-weight:600;color:#111827;margin-bottom:14px">${r.pertanyaan}</div>
-          <div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto">
-            ${labels.map((l,i) => `
-            <div style="background:#f8fafc;border-radius:7px;padding:9px 13px;font-size:.84rem;color:#334155;border-left:3px solid #2563eb">
-              ${l}${data[i]>1?` <span style="font-size:.7rem;color:#94a3b8">(${data[i]}x)</span>`:''}
-            </div>`).join('')}
-          </div>
-        </div>`;
-      }
-
-      return `
-      <div class="table-card" style="padding:20px">
-        <div style="font-size:.7rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">
-          Pertanyaan ${idx+1} · ${r.tipe==='scale'?'Skala 1–5':'Pilihan Ganda'}
-        </div>
-        <div style="font-size:.92rem;font-weight:600;color:#111827;margin-bottom:16px">${r.pertanyaan}</div>
-        <canvas id="${chartId}" height="90"></canvas>
-        <script>
-        window._charts = window._charts || [];
-        window._charts.push(function(){
-          new Chart(document.getElementById('${chartId}').getContext('2d'), {
-            type: 'bar',
-            data: {
-              labels: ${JSON.stringify(labels)},
-              datasets:[{ data: ${JSON.stringify(data)},
-                backgroundColor: ${JSON.stringify(COLORS.slice(0, labels.length))},
-                borderRadius:5, borderSkipped:false }]
-            },
-            options: {
-              indexAxis: 'y',
-              plugins:{ legend:{ display:false }, tooltip:{ callbacks:{
-                label: ctx => ' '+ctx.raw+' responden ('+Math.round(ctx.raw/${total}*100)+'%)'
-              }}},
-              scales:{
-                x:{ beginAtZero:true, ticks:{ stepSize:1, font:{size:11} } },
-                y:{ ticks:{ display:false }, grid:{ display:false } }
-              }
-            }
-          });
-        });
-        </script>
-      </div>`;
-    }).join('')}
-  </div>
-
-  <script>
-  window._bagianChart = function(){
-    const bagianData = ${JSON.stringify(bagianMap)};
-    const labels = Object.keys(bagianData);
-    const data   = Object.values(bagianData);
-    const colors = ${JSON.stringify(COLORS)}.slice(0, labels.length);
-    new Chart(document.getElementById('chartBagian').getContext('2d'), {
-      type: 'bar',
-      data: { labels, datasets:[{ data, backgroundColor: colors, borderRadius:5, borderSkipped:false }] },
-      options: {
-        plugins:{ legend:{ display:false } },
-        scales:{ x:{ ticks:{ font:{size:12} } }, y:{ beginAtZero:true, ticks:{ stepSize:1 } } }
-      }
-    });
-  };
-  </script>
+  ${likertLegend}
+  ${vizHtml}
 </div>
 
 <script>
-let chartsRendered = false;
 function switchTab(tab) {
-  document.getElementById('panel-responden').style.display  = tab==='responden'   ? '' : 'none';
+  document.getElementById('panel-responden').style.display   = tab==='responden'   ? '' : 'none';
   document.getElementById('panel-visualisasi').style.display = tab==='visualisasi' ? '' : 'none';
   document.getElementById('tab-responden').className   = 'btn ' + (tab==='responden'   ? 'btn-primary' : 'btn-outline');
   document.getElementById('tab-visualisasi').className = 'btn ' + (tab==='visualisasi' ? 'btn-primary' : 'btn-outline');
-
-  if (tab === 'visualisasi' && !chartsRendered) {
-    chartsRendered = true;
-    if (window._bagianChart) window._bagianChart();
-    (window._charts || []).forEach(fn => fn());
+  if (tab==='visualisasi' && window._charts && !window._chartsRendered) {
+    window._chartsRendered = true;
+    window._charts.forEach(fn => fn());
   }
 }
 </script>`}

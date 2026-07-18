@@ -21,6 +21,7 @@ ${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-
       <tr>
         <th>#</th>
         <th>Pertanyaan</th>
+        <th>Kategori / Domain</th>
         <th>Tipe</th>
         <th>Urutan</th>
         <th>Status</th>
@@ -28,12 +29,17 @@ ${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-
       </tr>
     </thead>
     <tbody>
-    ${pertanyaan.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:32px">Belum ada pertanyaan di bank soal</td></tr>` :
+    ${pertanyaan.length === 0 ? `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:32px">Belum ada pertanyaan di bank soal</td></tr>` :
       pertanyaan.map((p, i) => `
       <tr>
         <td>${i+1}</td>
-        <td style="max-width:380px">
+        <td style="max-width:320px">
           <div class="cell-name" style="white-space:normal">${p.pertanyaan}</div>
+        </td>
+        <td>
+          ${p.kategori_nama
+            ? `<span style="background:#ede9fe;color:#6d28d9;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;white-space:normal;line-height:1.4;display:inline-block">${p.kategori_nama}</span>`
+            : `<span style="color:#d1d5db;font-size:.8rem">—</span>`}
         </td>
         <td>
           <span class="badge ${p.tipe==='radio'?'badge-purple':p.tipe==='scale'?'badge-orange':'badge-gray'}">

@@ -1,0 +1,55 @@
+<%
+  title = 'Sosial Media';
+  activePage = 'sosmed';
+
+  const platformIcons = {
+    Instagram: 'fab fa-instagram', YouTube: 'fab fa-youtube', WhatsApp: 'fab fa-whatsapp',
+    Facebook: 'fab fa-facebook', Twitter: 'fab fa-twitter', TikTok: 'fab fa-tiktok',
+    LinkedIn: 'fab fa-linkedin', Telegram: 'fab fa-telegram'
+  };
+
+  const rows = list.map(r => `
+  <tr>
+    <td>
+      <div style="width:36px;height:36px;border-radius:50%;background:${r.warna}22;display:flex;align-items:center;justify-content:center">
+        <i class="${r.ikon}" style="color:${r.warna};font-size:1.1rem"></i>
+      </div>
+    </td>
+    <td><strong>${r.platform}</strong></td>
+    <td style="max-width:260px;word-break:break-all">
+      ${r.url && r.url !== '#'
+        ? `<a href="${r.url}" target="_blank" style="color:#2563eb;font-size:.83rem">${r.url.length>50?r.url.substring(0,50)+'…':r.url}</a>`
+        : `<span style="color:#d1d5db;font-size:.83rem">Belum diatur</span>`}
+    </td>
+    <td>${r.urutan}</td>
+    <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Off'}</span></td>
+    <td>
+      <div class="table-actions">
+        <a href="/admin/sosmed/edit/${r.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+        <form action="/admin/sosmed/hapus/${r.id}" method="POST" onsubmit="return confirm('Hapus ${r.platform}?')">
+          <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+        </form>
+      </div>
+    </td>
+  </tr>`).join('');
+
+  body = `
+<div class="page-header">
+  <div><h1><i class="fas fa-share-nodes"></i> Sosial Media</h1><p>Link tampil di footer semua halaman publik</p></div>
+  <a href="/admin/sosmed/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<div class="table-card">
+  <table class="admin-table">
+    <thead>
+      <tr><th>Ikon</th><th>Platform</th><th>URL</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+      ${rows || '<tr><td colspan="6" class="empty">Belum ada data sosial media</td></tr>'}
+    </tbody>
+  </table>
+</div>`;
+%>
+<%- include('../partials/layout') %>

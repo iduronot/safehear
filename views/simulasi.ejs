@@ -18,22 +18,31 @@
       <h2><i class="fas fa-sliders"></i> Kalkulator Paparan Kebisingan</h2>
       <p>Sesuaikan parameter bekerja Anda untuk melihat estimasi risiko pendengaran.</p>
 
+      <%
+        const noiseMin = parseInt(k.slider_noise_min)||70;
+        const noiseMax = parseInt(k.slider_noise_max)||130;
+        const noiseDef = parseInt(k.slider_noise_default)||95;
+        const hoursMin = parseInt(k.slider_hours_min)||2;
+        const hoursMax = parseInt(k.slider_hours_max)||14;
+        const hoursDef = parseInt(k.slider_hours_default)||8;
+        const earpluqReduction = parseInt(k.slider_earplug_reduction)||25;
+      %>
       <div class="sim-controls">
         <div class="sim-control-group">
           <label>Tingkat Kebisingan Tempat Kerja</label>
           <div class="slider-wrapper">
-            <input type="range" id="noiseLvl" min="70" max="130" value="95" class="sim-slider">
-            <span class="slider-val" id="noiseLvlVal">95 dB</span>
+            <input type="range" id="noiseLvl" min="<%= noiseMin %>" max="<%= noiseMax %>" value="<%= noiseDef %>" class="sim-slider">
+            <span class="slider-val" id="noiseLvlVal"><%= noiseDef %> dB</span>
           </div>
           <div class="slider-marks">
-            <span>70 dB</span><span>85 dB (aman)</span><span>130 dB</span>
+            <span><%= noiseMin %> dB</span><span>85 dB (aman)</span><span><%= noiseMax %> dB</span>
           </div>
         </div>
         <div class="sim-control-group">
           <label>Jam Kerja per Hari</label>
           <div class="slider-wrapper">
-            <input type="range" id="hoursDay" min="2" max="14" value="8" class="sim-slider">
-            <span class="slider-val" id="hoursDayVal">8 jam</span>
+            <input type="range" id="hoursDay" min="<%= hoursMin %>" max="<%= hoursMax %>" value="<%= hoursDef %>" class="sim-slider">
+            <span class="slider-val" id="hoursDayVal"><%= hoursDef %> jam</span>
           </div>
         </div>
         <div class="sim-control-group">
@@ -100,12 +109,7 @@
             <h3>Tanpa Earplug</h3>
           </div>
           <ul>
-            <li>Terpapar 95 dB langsung ke telinga</li>
-            <li>Sel rambut koklea rusak perlahan</li>
-            <li>1 tahun: penurunan pendengaran dimulai</li>
-            <li>5 tahun: risiko tuli permanen</li>
-            <li>Tidak ada perbaikan setelah rusak</li>
-            <li>Produktivitas menurun akibat stres</li>
+            <% for(let i=1;i<=6;i++) { if(k['tanpa_list_'+i]) { %><li><%= k['tanpa_list_'+i] %></li><% } } %>
           </ul>
         </div>
         <div class="compare-vs"><span>VS</span></div>
@@ -115,12 +119,7 @@
             <h3>Dengan Earplug</h3>
           </div>
           <ul>
-            <li>Kebisingan tereduksi 15–35 dB</li>
-            <li>Sel rambut koklea terlindungi</li>
-            <li>Pendengaran terjaga sepanjang karier</li>
-            <li>Komunikasi kerja tetap lancar</li>
-            <li>Produktivitas dan konsentrasi optimal</li>
-            <li>Investasi kesehatan seumur hidup</li>
+            <% for(let i=1;i<=6;i++) { if(k['dengan_list_'+i]) { %><li><%= k['dengan_list_'+i] %></li><% } } %>
           </ul>
         </div>
       </div>
@@ -129,8 +128,8 @@
     <!-- Pesan Kuat -->
     <div class="strong-message">
       <i class="fas fa-exclamation-triangle"></i>
-      <h2>Kerusakan Pendengaran Tidak Bisa Diperbaiki!</h2>
-      <p>Tidak ada operasi, obat, atau terapi yang dapat memulihkan sel rambut koklea yang sudah rusak. <strong>Satu-satunya solusi adalah pencegahan.</strong></p>
+      <h2><%= k.pesan_kuat_judul || 'Kerusakan Pendengaran Tidak Bisa Diperbaiki!' %></h2>
+      <p><%- (k.pesan_kuat_teks || 'Tidak ada operasi, obat, atau terapi yang dapat memulihkan sel rambut koklea yang sudah rusak. <strong>Satu-satunya solusi adalah pencegahan.</strong>') %></p>
       <a href="/cek-diri" class="btn btn-white btn-lg">Cek Kepatuhan Saya Sekarang</a>
     </div>
 
@@ -159,7 +158,7 @@ function setEarplug(val) {
 function updateSim() {
   const noise = parseInt(document.getElementById('noiseLvl').value);
   const hours = parseInt(document.getElementById('hoursDay').value);
-  const reduction = withEarplug ? 25 : 0;
+  const reduction = withEarplug ? <%= earpluqReduction %> : 0;
   const effectiveNoise = noise - reduction;
 
   let riskPct, riskLabel, riskColor, msg;

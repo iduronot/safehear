@@ -64,13 +64,34 @@
           <p><%= k.intro_supervisor || 'Supervisor adalah kunci keberhasilan program keselamatan kerja di lapangan' %></p>
         </div>
       </div>
+      <%
+        const supervisorIcons = [
+          {icon:'fas fa-bullhorn',    color:'#3b82f6'},
+          {icon:'fas fa-eye',         color:'#22c55e'},
+          {icon:'fas fa-comment-dots',color:'#f97316'},
+          {icon:'fas fa-clipboard-list',color:'#a855f7'},
+          {icon:'fas fa-circle-check',color:'#ef4444'},
+          {icon:'fas fa-person-chalkboard',color:'#0ea5e9'},
+        ];
+        const supervisorDefaults = [
+          {judul:'Sosialisasi & Edukasi',        teks:'Menjelaskan risiko kebisingan dan pentingnya earplug kepada seluruh anggota tim secara berkala.'},
+          {judul:'Pemantauan Aktif',              teks:'Memastikan setiap pekerja menggunakan earplug dengan benar selama berada di area bising.'},
+          {judul:'Pengingat & Motivasi',          teks:'Memberikan pengingat positif dan apresiasi kepada pekerja yang konsisten menggunakan APD.'},
+          {judul:'Dokumentasi & Pelaporan',       teks:'Mencatat data kepatuhan harian dan melaporkan temuan kepada manajemen K3 secara berkala.'},
+          {judul:'Tindakan Korektif',             teks:'Mengambil tindakan segera apabila menemukan pelanggaran penggunaan APD di area kerjanya.'},
+          {judul:'Menjadi Role Model',            teks:'Selalu menggunakan APD termasuk earplug saat memasuki area bising sebagai contoh nyata.'},
+        ];
+      %>
       <div class="supervisor-roles">
-        <div class="role-item"><i class="fas fa-bullhorn" style="color:#3b82f6"></i><div><h4>Sosialisasi & Edukasi</h4><p>Menjelaskan risiko kebisingan dan pentingnya earplug kepada seluruh anggota tim secara berkala.</p></div></div>
-        <div class="role-item"><i class="fas fa-eye" style="color:#22c55e"></i><div><h4>Pemantauan Aktif</h4><p>Memastikan setiap pekerja menggunakan earplug dengan benar selama berada di area bising.</p></div></div>
-        <div class="role-item"><i class="fas fa-comment-dots" style="color:#f97316"></i><div><h4>Pengingat & Motivasi</h4><p>Memberikan pengingat positif dan apresiasi kepada pekerja yang konsisten menggunakan APD.</p></div></div>
-        <div class="role-item"><i class="fas fa-clipboard-list" style="color:#a855f7"></i><div><h4>Dokumentasi & Pelaporan</h4><p>Mencatat data kepatuhan harian dan melaporkan temuan kepada manajemen K3 secara berkala.</p></div></div>
-        <div class="role-item"><i class="fas fa-circle-check" style="color:#ef4444"></i><div><h4>Tindakan Korektif</h4><p>Mengambil tindakan segera apabila menemukan pelanggaran penggunaan APD di area kerjanya.</p></div></div>
-        <div class="role-item"><i class="fas fa-person-chalkboard" style="color:#0ea5e9"></i><div><h4>Menjadi Role Model</h4><p>Selalu menggunakan APD termasuk earplug saat memasuki area bising sebagai contoh nyata.</p></div></div>
+        <% for(let i=1;i<=6;i++) { const ic=supervisorIcons[i-1]; const def=supervisorDefaults[i-1]; %>
+        <div class="role-item">
+          <i class="<%= ic.icon %>" style="color:<%= ic.color %>"></i>
+          <div>
+            <h4><%= k['supervisor_'+i+'_judul'] || def.judul %></h4>
+            <p><%= k['supervisor_'+i+'_teks'] || def.teks %></p>
+          </div>
+        </div>
+        <% } %>
       </div>
     </div>
 
@@ -97,15 +118,15 @@
 </section>
 
 <script>
-const checkItems = [
-  'Semua pekerja menggunakan earplug di area bising',
-  'Earplug tersedia di pos kerja (stok cukup)',
-  'Rambu wajib earplug terpasang di semua zona',
-  'Tidak ada pekerja yang melepas earplug tanpa alasan',
-  'Earplug rusak/kotor sudah diganti',
-  'Pelatihan/briefing K3 sudah disampaikan',
-  'Catatan kepatuhan diisi dan diserahkan',
-];
+const checkItems = <%- JSON.stringify([
+  k.checklist_1 || 'Semua pekerja menggunakan earplug di area bising',
+  k.checklist_2 || 'Earplug tersedia di pos kerja (stok cukup)',
+  k.checklist_3 || 'Rambu wajib earplug terpasang di semua zona',
+  k.checklist_4 || 'Tidak ada pekerja yang melepas earplug tanpa alasan',
+  k.checklist_5 || 'Earplug rusak/kotor sudah diganti',
+  k.checklist_6 || 'Pelatihan/briefing K3 sudah disampaikan',
+  k.checklist_7 || 'Catatan kepatuhan diisi dan diserahkan',
+].filter(Boolean)) %>;
 document.getElementById('checklistDate').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 function renderChecklist(){
   const c=document.getElementById('checklistItems');

@@ -1,0 +1,115 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#1e40af 0%,#7c3aed 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-scale-balanced"></i> Perbandingan</span>
+      <h1>Perbandingan Alat Pelindung Pendengaran</h1>
+      <p>Bandingkan kemampuan peredaman kebisingan (NRR) dari berbagai jenis APD telinga berdasarkan standar ANSI S3.19.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Kartu perbandingan -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;margin-bottom:48px">
+      <% apd.forEach(function(a, idx) { %>
+      <%
+        const kelebihan = (a.kelebihan||'').split('\n').filter(s=>s.trim());
+        const kekurangan = (a.kekurangan||'').split('\n').filter(s=>s.trim());
+      %>
+      <div style="border-radius:16px;border:2px solid <%= a.warna %>22;background:#fff;overflow:hidden;box-shadow:0 4px 20px <%= a.warna %>15;display:flex;flex-direction:column">
+        <!-- Header kartu -->
+        <div style="background:<%= a.warna %>;padding:20px;text-align:center;color:#fff">
+          <div style="font-size:.78rem;font-weight:700;opacity:.85;margin-bottom:4px"><%= idx+1 %>. <%= a.subtitle || '' %></div>
+          <h3 style="margin:0;font-size:1.15rem;font-weight:800"><i class="<%= a.ikon %>"></i> <%= a.nama %></h3>
+        </div>
+        <!-- NRR Badge -->
+        <div style="text-align:center;padding:18px 20px 12px;border-bottom:1px solid #f1f5f9">
+          <div style="font-size:.72rem;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Nilai NRR (ANSI S3.19)</div>
+          <div style="font-size:2rem;font-weight:900;color:<%= a.warna %>"><%= a.nrr_min %> – <%= a.nrr_max %> dB</div>
+        </div>
+        <!-- Detail -->
+        <div style="padding:16px 20px;flex:1;display:flex;flex-direction:column;gap:12px">
+          <% if(a.deskripsi) { %>
+          <p style="font-size:.83rem;color:#64748b;line-height:1.6;margin:0"><%= a.deskripsi %></p>
+          <% } %>
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Material</div>
+            <div style="font-size:.85rem;color:#374151"><%= a.material || '—' %></div>
+          </div>
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Cara Penggunaan</div>
+            <div style="font-size:.85rem;color:#374151"><%= a.cara_penggunaan || '—' %></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:.72rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em">Dapat Digunakan Berulang</div>
+            <% if(a.dapat_berulang) { %>
+            <span style="color:#16a34a;font-weight:700;font-size:.85rem"><i class="fas fa-check-circle"></i> Ya</span>
+            <% } else { %>
+            <span style="color:#ef4444;font-weight:700;font-size:.85rem"><i class="fas fa-times-circle"></i> Tidak</span>
+            <% } %>
+          </div>
+          <% if(kelebihan.length) { %>
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Kelebihan</div>
+            <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px">
+              <% kelebihan.forEach(function(k){ %><li style="font-size:.82rem;color:#374151"><%= k %></li><% }); %>
+            </ul>
+          </div>
+          <% } %>
+          <% if(kekurangan.length) { %>
+          <div>
+            <div style="font-size:.72rem;font-weight:700;color:#ef4444;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Kekurangan</div>
+            <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px">
+              <% kekurangan.forEach(function(k){ %><li style="font-size:.82rem;color:#374151"><%= k %></li><% }); %>
+            </ul>
+          </div>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+
+    <!-- Peringkat Efektivitas -->
+    <% const ranked = apd.filter(a=>a.peringkat>0).sort((x,y)=>x.peringkat-y.peringkat); %>
+    <% if(ranked.length) { %>
+    <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:28px;margin-bottom:48px;box-shadow:0 2px 12px #0001">
+      <h3 style="margin:0 0 20px;font-size:1.05rem;font-weight:800;color:#111827;text-align:center">
+        <i class="fas fa-trophy" style="color:#eab308"></i> Peringkat Efektivitas Berdasarkan NRR
+      </h3>
+      <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px">
+        <% ranked.forEach(function(a,i){ %>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 20px;border-radius:12px;background:<%= a.warna %>15;border:2px solid <%= a.warna %>">
+            <span style="font-size:1.4rem;font-weight:900;color:<%= a.warna %>">#<%= a.peringkat %></span>
+            <i class="<%= a.ikon %>" style="color:<%= a.warna %>;font-size:1.2rem"></i>
+            <span style="font-size:.75rem;font-weight:700;color:<%= a.warna %>;text-align:center"><%= a.nama %></span>
+            <span style="font-size:.68rem;color:#64748b">(<%= a.nrr_min %>–<%= a.nrr_max %> dB)</span>
+          </div>
+          <% if(i < ranked.length-1){ %><i class="fas fa-chevron-right" style="color:#d1d5db;font-size:1.2rem"></i><% } %>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Catatan Penting -->
+    <div style="background:#fef9c3;border:1px solid #fde047;border-radius:12px;padding:20px 24px;display:flex;gap:16px;align-items:flex-start">
+      <i class="fas fa-triangle-exclamation" style="color:#ca8a04;font-size:1.4rem;margin-top:2px;flex-shrink:0"></i>
+      <div>
+        <div style="font-weight:800;color:#92400e;margin-bottom:6px">Catatan Penting</div>
+        <ul style="margin:0;padding-left:18px;color:#78350f;font-size:.88rem;line-height:1.8">
+          <li>NRR adalah nilai hasil uji laboratorium. Perlindungan nyata di lapangan biasanya lebih rendah karena cara pemasangan, kecocokan, dan kepatuhan pengguna.</li>
+          <li>Pada kebisingan sangat tinggi (&gt;100–105 dBA), standar K3 (OSHA/NIOSH) menganjurkan penggunaan <em>dual protection</em> (earplug + earmuff).</li>
+          <li>Sumber: Produk data sheet pabrikan: 3M, Honeywell (Howard Leight), Moldex, Alpine Hearing Protection. NRR berdasarkan standar ANSI S3.19–1974.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>

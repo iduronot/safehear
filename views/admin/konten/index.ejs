@@ -1,44 +1,154 @@
 <%
-  title = 'Konten Halaman';
-  activePage = 'konten';
+  title = pageTitle || 'Konten Halaman';
+  activePage = activeHalaman || 'konten';
 
-  const pageNames = { home:'Home', kebisingan:'Kebisingan', earplug:'Earplug', simulasi:'Simulasi', perusahaan:'Perusahaan' };
+  const pageNames  = { home:'Home', kebisingan:'Tentang Kebisingan', earplug:'Earplug', 'cara-pakai':'Cara Pakai', simulasi:'Simulasi Risiko', perusahaan:'Perusahaan' };
+  const pageIcons  = { home:'fa-house', kebisingan:'fa-volume-high', earplug:'fa-headphones', 'cara-pakai':'fa-list-check', simulasi:'fa-chart-area', perusahaan:'fa-building' };
+  const pageColors = { home:'#6366f1', kebisingan:'#8b5cf6', earplug:'#22c55e', 'cara-pakai':'#3b82f6', simulasi:'#f97316', perusahaan:'#0ea5e9' };
+
+  // Sub-group labels — key is the detected prefix
+  const subgroupLabels = {
+    jenis_1:'Jenis 1 — Foam / Busa', jenis_2:'Jenis 2 — Reusable / Karet',
+    manfaat_1:'Manfaat 1', manfaat_2:'Manfaat 2', manfaat_3:'Manfaat 3', manfaat_4:'Manfaat 4',
+    dampak_1:'Dampak 1', dampak_2:'Dampak 2', dampak_3:'Dampak 3', dampak_4:'Dampak 4',
+    risiko_list:'Risiko List',
+    perawatan_lakukan:'Yang Harus Dilakukan', perawatan_hindari:'Yang Harus Dihindari',
+    tanpa_list:'Tanpa Earplug', dengan_list:'Dengan Earplug',
+    pesan_kuat:'Pesan Penutup',
+    supervisor_1:'Supervisor 1', supervisor_2:'Supervisor 2', supervisor_3:'Supervisor 3',
+    supervisor_4:'Supervisor 4', supervisor_5:'Supervisor 5', supervisor_6:'Supervisor 6',
+    checklist:'Monitoring Kepatuhan — Checklist',
+  };
+  const subgroupIcons = {
+    jenis_1:'fa-plug-circle-check', jenis_2:'fa-recycle',
+    manfaat_1:'fa-ear-listen', manfaat_2:'fa-brain', manfaat_3:'fa-heart-pulse', manfaat_4:'fa-shield-halved',
+    dampak_1:'fa-chart-line-down', dampak_2:'fa-ring', dampak_3:'fa-comments-slash', dampak_4:'fa-brain',
+    risiko_list:'fa-industry',
+    perawatan_lakukan:'fa-check-circle', perawatan_hindari:'fa-times-circle',
+    tanpa_list:'fa-times-circle', dengan_list:'fa-shield-check', pesan_kuat:'fa-exclamation-triangle',
+    supervisor_1:'fa-bullhorn', supervisor_2:'fa-eye', supervisor_3:'fa-comment-dots',
+    supervisor_4:'fa-clipboard-list', supervisor_5:'fa-circle-check', supervisor_6:'fa-person-chalkboard',
+    checklist:'fa-clipboard-check',
+  };
+
+  function detectSubgroup(kunci) {
+    // jenis_1_nama, manfaat_2_judul, dampak_3_teks → prefix
+    const m = kunci.match(/^([a-z]+_\d+)_/);
+    if (m) return m[1];
+    // risiko_list_1, perawatan_lakukan_1, tanpa_list_1 — two-word prefix + _digit
+    const m2 = kunci.match(/^([a-z]+_[a-z]+)_\d+$/);
+    if (m2) return m2[1];
+    // pesan_kuat_judul, pesan_kuat_teks — two-word prefix + _word (known groups only)
+    const knownTwoWord = ['pesan_kuat'];
+    for (const prefix of knownTwoWord) {
+      if (kunci.startsWith(prefix + '_')) return prefix;
+    }
+    // checklist_1 — known single-word prefix + _digit
+    const knownSingle = ['checklist'];
+    for (const prefix of knownSingle) {
+      if (kunci.match(new RegExp('^' + prefix + '_\\d+$'))) return prefix;
+    }
+    return null;
+  }
+
+  function groupItems(items) {
+    const groups = [];     // [{key, label, icon, items:[]}]
+    const groupMap = {};
+    const singles = [];
+    items.forEach(item => {
+      const sg = detectSubgroup(item.kunci);
+      if (sg) {
+        if (!groupMap[sg]) {
+          const g = { key:sg, label:subgroupLabels[sg]||sg, icon:subgroupIcons[sg]||'fa-circle', items:[] };
+          groupMap[sg] = g;
+          groups.push(g);
+        }
+        groupMap[sg].items.push(item);
+      } else {
+        singles.push(item);
+      }
+    });
+    return { groups, singles };
+  }
+
+  function fieldHtml(item) {
+    const isLong = item.tipe === 'textarea' || item.tipe === 'html';
+    const val = (item.nilai||'');
+    return `<div class="konten-item">
+      <label>${item.label || item.kunci}</label>
+      ${isLong
+        ? `<textarea name="k_${item.id}" rows="3">${val.replace(/</g,'&lt;')}</textarea>`
+        : `<input type="text" name="k_${item.id}" value="${val.replace(/"/g,'&quot;')}">`
+      }
+    </div>`;
+  }
+
   let formContent = '';
   Object.entries(grouped).forEach(([page, items]) => {
+    const color = pageColors[page] || '#6366f1';
+    const { groups, singles } = groupItems(items);
+
+    let innerHtml = '';
+
+    // Singles (top-level, no sub-group) — rendered flat
+    if (singles.length) {
+      innerHtml += `<div class="konten-singles">${singles.map(fieldHtml).join('')}</div>`;
+    }
+
+    // Sub-groups rendered as mini-cards in a grid
+    if (groups.length) {
+      innerHtml += `<div class="konten-subgroups">`;
+      groups.forEach(g => {
+        // If all items in subgroup are short text → 2-col grid inside
+        const allShort = g.items.every(i => i.tipe !== 'textarea' && i.tipe !== 'html');
+        innerHtml += `
+        <div class="konten-subcard">
+          <div class="konten-subcard-header">
+            <i class="fas ${g.icon}"></i> ${g.label}
+          </div>
+          <div class="${allShort ? 'konten-subcard-grid' : 'konten-subcard-stack'}">
+            ${g.items.map(fieldHtml).join('')}
+          </div>
+        </div>`;
+      });
+      innerHtml += `</div>`;
+    }
+
     formContent += `
-    <div class="konten-group">
+    <div class="konten-group" style="--page-color:${color}">
       <div class="konten-group-header">
-        <i class="fas fa-file-circle-check"></i>
-        Halaman: <strong>${pageNames[page] || page}</strong>
+        <span class="konten-group-badge"><i class="fas ${pageIcons[page]||'fa-file'}"></i></span>
+        <span>Halaman: <strong>${pageNames[page]||page}</strong></span>
+        <a href="/${page==='home'?'':page}" target="_blank" class="konten-group-link">
+          <i class="fas fa-arrow-up-right-from-square"></i> Lihat halaman
+        </a>
       </div>
-      ${items.map(item => `
-      <div class="konten-item">
-        <label>${item.label || item.kunci}</label>
-        ${item.tipe === 'textarea' || item.tipe === 'html'
-          ? `<textarea name="k_${item.id}" rows="3">${(item.nilai||'').replace(/</g,'&lt;')}</textarea>`
-          : `<input type="text" name="k_${item.id}" value="${(item.nilai||'').replace(/"/g,'&quot;')}">`
-        }
-      </div>`).join('')}
+      ${innerHtml}
     </div>`;
   });
 
   body = `
 <div class="page-header">
   <div>
-    <h1><i class="fas fa-file-lines"></i> Teks & Narasi Halaman</h1>
-    <p>Edit semua teks yang tampil di website SafeHear</p>
+    <h1><i class="fas fa-file-lines"></i> ${title}</h1>
+    <p>Edit teks yang tampil di halaman website SafeHear</p>
   </div>
 </div>
 
 ${flash && flash.msg ? `<div class="alert alert-${flash.type}"><i class="fas fa-circle-check"></i> ${flash.msg}</div>` : ''}
 
-<form action="/admin/konten/update" method="POST">
+${Object.keys(grouped).length === 0 ? `
+<div class="table-card" style="padding:48px;text-align:center;color:#94a3b8">
+  <i class="fas fa-file-circle-xmark" style="font-size:3rem;display:block;margin-bottom:14px"></i>
+  <h3 style="font-weight:500">Belum ada konten untuk halaman ini</h3>
+</div>` : `
+<form action="/admin/konten/update${halaman ? '?halaman='+halaman : ''}" method="POST">
   <div class="konten-form">
     ${formContent}
   </div>
   <div class="form-actions sticky-actions">
-    <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save"></i> Simpan Semua Perubahan</button>
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save"></i> Simpan Perubahan</button>
   </div>
-</form>`;
+</form>`}`;
 %>
 <%- include('../partials/layout') %>

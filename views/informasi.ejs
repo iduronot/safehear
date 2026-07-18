@@ -1,0 +1,94 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#6366f1 0%,#4f46e5 100%)">
+  <div class="container">
+    <div class="page-hero-content">
+      <span class="page-hero-tag"><i class="fas fa-newspaper"></i> Edukasi</span>
+      <h1>Informasi & Berita K3</h1>
+      <p>Artikel, berita, dan informasi terkini seputar Keselamatan dan Kesehatan Kerja.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <% if (rows.length === 0) { %>
+    <div style="text-align:center;padding:64px 0;color:#94a3b8">
+      <i class="fas fa-newspaper" style="font-size:3rem;display:block;margin-bottom:16px"></i>
+      <h3 style="font-weight:500">Belum ada informasi</h3>
+      <p>Konten akan segera hadir.</p>
+    </div>
+    <% } else { %>
+
+    <!-- Featured (item pertama) -->
+    <% const featured = rows[0]; const rest = rows.slice(1); %>
+    <a href="/informasi/<%= featured.slug %>" class="info-featured-card">
+      <div class="info-featured-img">
+        <% if (featured.gambar) { %>
+          <img src="/uploads/informasi/<%= featured.gambar %>" alt="<%= featured.judul %>">
+        <% } else { %>
+          <div class="info-img-placeholder"><i class="fas fa-newspaper"></i></div>
+        <% } %>
+        <span class="info-badge"><%= featured.kategori || 'Umum' %></span>
+      </div>
+      <div class="info-featured-body">
+        <div class="info-meta"><i class="fas fa-calendar-alt"></i> <%= new Date(featured.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) %></div>
+        <h2><%= featured.judul %></h2>
+        <p><%= featured.ringkasan || '' %></p>
+        <span class="info-read-more">Baca Selengkapnya <i class="fas fa-arrow-right"></i></span>
+      </div>
+    </a>
+
+    <% if (rest.length > 0) { %>
+    <div class="info-grid">
+      <% rest.forEach(function(r) { %>
+      <a href="/informasi/<%= r.slug %>" class="info-card">
+        <div class="info-card-img">
+          <% if (r.gambar) { %>
+            <img src="/uploads/informasi/<%= r.gambar %>" alt="<%= r.judul %>">
+          <% } else { %>
+            <div class="info-img-placeholder"><i class="fas fa-newspaper"></i></div>
+          <% } %>
+          <span class="info-badge"><%= r.kategori || 'Umum' %></span>
+        </div>
+        <div class="info-card-body">
+          <div class="info-meta"><i class="fas fa-calendar-alt"></i> <%= new Date(r.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) %></div>
+          <h3><%= r.judul %></h3>
+          <% if (r.ringkasan) { %><p><%= r.ringkasan.substring(0,100) %><%= r.ringkasan.length>100?'...':'' %></p><% } %>
+          <% if (r.file_pdf) { %><span class="info-pdf-tag"><i class="fas fa-file-pdf"></i> Tersedia PDF</span><% } %>
+        </div>
+      </a>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <% } %>
+  </div>
+</section>
+
+<style>
+.info-featured-card { display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.1);margin-bottom:40px;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s; }
+.info-featured-card:hover { transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.15); }
+.info-featured-img { position:relative;min-height:280px;background:#f1f5f9; }
+.info-featured-img img { width:100%;height:100%;object-fit:cover;display:block; }
+.info-featured-body { padding:36px 32px;background:#fff;display:flex;flex-direction:column;justify-content:center; }
+.info-featured-body h2 { font-size:1.4rem;font-weight:700;color:#0f172a;margin:10px 0 12px;line-height:1.4; }
+.info-featured-body p { color:#475569;line-height:1.7;margin-bottom:20px; }
+.info-badge { position:absolute;top:12px;left:12px;background:#6366f1;color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em; }
+.info-meta { font-size:.78rem;color:#94a3b8;display:flex;align-items:center;gap:5px; }
+.info-read-more { display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;color:#6366f1;margin-top:auto; }
+.info-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px; }
+.info-card { background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column; }
+.info-card:hover { transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12); }
+.info-card-img { position:relative;height:180px;background:#f1f5f9; }
+.info-card-img img { width:100%;height:100%;object-fit:cover; }
+.info-img-placeholder { width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:#cbd5e1; }
+.info-card-body { padding:20px;display:flex;flex-direction:column;flex:1; }
+.info-card-body h3 { font-size:1rem;font-weight:700;color:#0f172a;margin:8px 0 8px;line-height:1.4; }
+.info-card-body p { font-size:.85rem;color:#64748b;line-height:1.6;flex:1; }
+.info-pdf-tag { display:inline-flex;align-items:center;gap:5px;font-size:.75rem;color:#ef4444;font-weight:600;margin-top:10px; }
+@media(max-width:700px) { .info-featured-card { grid-template-columns:1fr; } .info-featured-img { min-height:200px; } }
+</style>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,101 @@
+<%- include('partials/header') %>
+
+<section class="page-hero" style="background:linear-gradient(135deg,#6366f1 0%,#4f46e5 100%);padding:40px 0">
+  <div class="container">
+    <div style="max-width:760px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <a href="/informasi" style="color:rgba(255,255,255,.75);font-size:.85rem;text-decoration:none"><i class="fas fa-arrow-left"></i> Kembali</a>
+        <span style="color:rgba(255,255,255,.4)">|</span>
+        <span style="background:rgba(255,255,255,.2);color:#fff;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase"><%= info.kategori||'Umum' %></span>
+      </div>
+      <h1 style="font-size:1.75rem;line-height:1.35;margin-bottom:12px"><%= info.judul %></h1>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:12px">
+        <span><i class="fas fa-calendar-alt"></i> <%= new Date(info.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) %></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:40px">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start">
+
+      <!-- Konten Utama -->
+      <div>
+        <% if (info.gambar) { %>
+        <div style="margin-bottom:28px">
+          <img src="/uploads/informasi/<%= info.gambar %>" alt="<%= info.judul %>"
+               style="width:100%;max-height:400px;object-fit:cover;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1)">
+        </div>
+        <% } %>
+
+        <% if (info.ringkasan) { %>
+        <div style="background:#f0f0ff;border-left:4px solid #6366f1;padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:28px;color:#374151;font-style:italic;line-height:1.7">
+          <%= info.ringkasan %>
+        </div>
+        <% } %>
+
+        <div class="info-konten">
+          <%- info.konten || '<p style="color:#94a3b8">Belum ada konten.</p>' %>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div style="position:sticky;top:24px;display:flex;flex-direction:column;gap:20px">
+
+        <% if (info.file_pdf) { %>
+        <div class="sidebar-card" style="border:2px solid #fecaca">
+          <h4 style="color:#ef4444"><i class="fas fa-file-pdf"></i> Unduh Dokumen</h4>
+          <p style="font-size:.82rem;color:#64748b;margin-bottom:14px">File PDF tersedia untuk diunduh dan dibaca secara offline.</p>
+          <a href="/uploads/informasi/<%= info.file_pdf %>" target="_blank" download
+             class="btn btn-primary" style="background:#ef4444;border-color:#ef4444;width:100%;justify-content:center">
+            <i class="fas fa-download"></i> Unduh PDF
+          </a>
+          <a href="/uploads/informasi/<%= info.file_pdf %>" target="_blank"
+             class="btn btn-outline" style="width:100%;justify-content:center;margin-top:8px">
+            <i class="fas fa-eye"></i> Buka di Browser
+          </a>
+        </div>
+        <% } %>
+
+        <div class="sidebar-card">
+          <h4><i class="fas fa-route"></i> Informasi Lainnya</h4>
+          <div class="sidebar-nav">
+            <% lainnya.forEach(function(l) { %>
+            <a href="/informasi/<%= l.slug %>" style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;text-decoration:none;color:#374151">
+              <i class="fas fa-angle-right" style="color:#6366f1;margin-top:3px;flex-shrink:0"></i>
+              <span style="font-size:.85rem;line-height:1.4"><%= l.judul %></span>
+            </a>
+            <% }); %>
+            <% if (!lainnya.length) { %><p style="font-size:.82rem;color:#94a3b8">Tidak ada artikel lain.</p><% } %>
+            <a href="/informasi" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:12px;font-size:.82rem">Lihat Semua <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <h4><i class="fas fa-shield-check"></i> Halaman Terkait</h4>
+          <div class="sidebar-nav">
+            <a href="/earplug"><i class="fas fa-headphones"></i> Panduan Earplug</a>
+            <a href="/cara-pakai"><i class="fas fa-list-check"></i> Cara Pakai</a>
+            <a href="/cek-diri" class="sidebar-cta"><i class="fas fa-clipboard-check"></i> Cek Kepatuhan</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.info-konten { font-size:.95rem;line-height:1.8;color:#374151; }
+.info-konten h3 { font-size:1.1rem;font-weight:700;color:#0f172a;margin:24px 0 10px; }
+.info-konten h4 { font-size:1rem;font-weight:700;color:#1e293b;margin:20px 0 8px; }
+.info-konten p { margin-bottom:16px; }
+.info-konten ul, .info-konten ol { padding-left:20px;margin-bottom:16px; }
+.info-konten li { margin-bottom:6px; }
+.info-konten strong { color:#0f172a; }
+.info-konten a { color:#6366f1;text-decoration:underline; }
+@media(max-width:700px) { div[style*="grid-template-columns:1fr 300px"] { display:block!important; } }
+</style>
+
+<%- include('partials/footer') %>

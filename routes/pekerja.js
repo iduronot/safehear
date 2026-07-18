@@ -218,26 +218,50 @@ router.post('/survei/:periodeId', requireProfilLengkap, async (req, res) => {
     return res.redirect('/pekerja/survei');
   }
 
-  const [pertanyaan] = await db.query('SELECT id FROM survei_pertanyaan WHERE is_active=1');
+  // Ambil pertanyaan yang DIPAKAI di periode ini saja (beserta opsi untuk kalkulasi nilai)
+  const [pertanyaan] = await db.query(
+    `SELECT sp.id, sp.tipe FROM survei_pertanyaan sp
+     JOIN survei_periode_pertanyaan spp ON spp.pertanyaan_id = sp.id
+     WHERE spp.periode_id=? AND sp.is_active=1 ORDER BY spp.urutan`,
+    [periode.id]
+  );
   if (!pertanyaan.length) {
-    flash(req, 'error', 'Tidak ada pertanyaan survei aktif.');
+    flash(req, 'error', 'Tidak ada pertanyaan survei untuk periode ini.');
     return res.redirect('/pekerja/survei');
   }
 
+  // Ambil semua opsi sekaligus untuk lookup nilai
+  const pIds = pertanyaan.map(p => p.id);
+  const [semuaOpsi] = await db.query(
+    `SELECT pertanyaan_id, teks, nilai FROM survei_opsi WHERE pertanyaan_id IN (${pIds.map(()=>'?').join(',')})`,
+    pIds
+  );
+  const opsiNilaiMap = {};
+  for (const o of semuaOpsi) {
+    if (!opsiNilaiMap[o.pertanyaan_id]) opsiNilaiMap[o.pertanyaan_id] = {};
+    opsiNilaiMap[o.pertanyaan_id][o.teks] = parseFloat(o.nilai) || 0;
+  }
+
+  // Hitung total skor
+  let totalSkor = 0;
+  const jawabanList = pertanyaan.map(p => {
+    const jawaban = req.body['q_' + p.id] || '';
+    if (p.tipe === 'radio' && jawaban && opsiNilaiMap[p.id]) {
+      totalSkor += opsiNilaiMap[p.id][jawaban] || 0;
+    }
+    return { id: p.id, jawaban };
+  });
+
   const [ins] = await db.query(
-    'INSERT INTO survei_hasil (user_id, periode_id) VALUES (?,?)',
-    [req.session.pekerjaId, periode.id]
+    'INSERT INTO survei_hasil (user_id, periode_id, total_skor) VALUES (?,?,?)',
+    [req.session.pekerjaId, periode.id, totalSkor]
   );
   const hasilId = ins.insertId;
 
-  const promises = pertanyaan.map(p => {
-    const jawaban = req.body['q_' + p.id] || '';
-    return db.query(
-      'INSERT INTO survei_jawaban (hasil_id,pertanyaan_id,jawaban) VALUES (?,?,?)',
-      [hasilId, p.id, jawaban]
-    );
-  });
-  await Promise.all(promises);
+  await Promise.all(jawabanList.map(p =>
+    db.query('INSERT INTO survei_jawaban (hasil_id,pertanyaan_id,jawaban) VALUES (?,?,?)',
+      [hasilId, p.id, p.jawaban])
+  ));
 
   flash(req, 'success', `Survei "${periode.nama}" berhasil dikirim. Terima kasih atas partisipasi Anda!`);
   res.redirect('/pekerja/riwayat');
@@ -261,7 +285,7 @@ router.get('/riwayat', requirePekerja, async (req, res) => {
 // Detail satu riwayat
 router.get('/riwayat/:id', requirePekerja, async (req, res) => {
   const [[hasil]] = await db.query(
-    `SELECT sh.*, sp.nama as periode_nama, sp.kategori, sp.tanggal_mulai, sp.tanggal_selesai
+    `SELECT sh.*, sp.nama as periode_nama, sp.kategori, sp.tanggal_mulai, sp.tanggal_selesai, sp.nilai_pembagi
      FROM survei_hasil sh
      LEFT JOIN survei_periode sp ON sp.id = sh.periode_id
      WHERE sh.id=? AND sh.user_id=?`,
@@ -270,11 +294,14 @@ router.get('/riwayat/:id', requirePekerja, async (req, res) => {
   if (!hasil) return res.redirect('/pekerja/riwayat');
 
   const [jawaban] = await db.query(
-    `SELECT j.jawaban, p.pertanyaan, p.tipe
+    `SELECT j.jawaban, p.pertanyaan, p.tipe,
+            (SELECT o.nilai FROM survei_opsi o WHERE o.pertanyaan_id=p.id AND o.teks=j.jawaban LIMIT 1) AS nilai_jawaban,
+            (SELECT MAX(o.nilai) FROM survei_opsi o WHERE o.pertanyaan_id=p.id) AS nilai_maks
      FROM survei_jawaban j
      JOIN survei_pertanyaan p ON p.id = j.pertanyaan_id
-     WHERE j.hasil_id=? ORDER BY p.urutan`,
-    [hasil.id]
+     LEFT JOIN survei_periode_pertanyaan spp ON spp.pertanyaan_id=p.id AND spp.periode_id=?
+     WHERE j.hasil_id=? ORDER BY COALESCE(spp.urutan, p.urutan)`,
+    [hasil.periode_id, hasil.id]
   );
   res.render('pekerja/riwayat-detail', {
     flash: getFlash(req), hasil, jawaban,

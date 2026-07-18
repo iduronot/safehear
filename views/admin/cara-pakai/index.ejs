@@ -2,11 +2,13 @@
   title = 'Cara Pakai';
   activePage = 'cara-pakai';
 
+  const jenisColor = { Busa: '#3b82f6', Silikon: '#8b5cf6', Earmuff: '#f97316' };
   const langkahRows = langkah.map(r => `
   <tr>
     <td><span class="step-badge">${r.nomor}</span></td>
     <td><i class="${r.ikon}" style="color:var(--info);font-size:1.1rem"></i></td>
     <td><strong>${r.judul}</strong><br><small style="color:#64748b">${r.deskripsi.substring(0,60)}...</small></td>
+    <td><span style="background:${jenisColor[r.jenis]||'#64748b'}20;color:${jenisColor[r.jenis]||'#64748b'};font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px">${r.jenis||'Busa'}</span></td>
     <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Off'}</span></td>
     <td>
       <div class="table-actions">
@@ -47,8 +49,8 @@ ${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div
   </div>
   <div class="table-card">
     <table class="admin-table">
-      <thead><tr><th>No.</th><th>Ikon</th><th>Langkah</th><th>Status</th><th>Aksi</th></tr></thead>
-      <tbody>${langkahRows || '<tr><td colspan="5" class="empty">Belum ada data</td></tr>'}</tbody>
+      <thead><tr><th>No.</th><th>Ikon</th><th>Langkah</th><th>Jenis</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>${langkahRows || '<tr><td colspan="6" class="empty">Belum ada data</td></tr>'}</tbody>
     </table>
   </div>
 </div>

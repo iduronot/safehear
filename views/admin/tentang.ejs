@@ -1,0 +1,135 @@
+<%
+  title = 'Konten Halaman Tentang';
+  activePage = 'tentang-admin';
+
+  body = `
+<style>
+.tentang-section { background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; margin-bottom:24px }
+.tentang-section-header { padding:14px 20px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; gap:10px }
+.tentang-section-header i { font-size:1rem; }
+.tentang-section-header h3 { margin:0; font-size:.92rem; font-weight:700; color:#374151 }
+.tentang-section-body { padding:20px }
+.field-group { margin-bottom:18px }
+.field-group:last-child { margin-bottom:0 }
+.field-group label { display:block; font-size:.78rem; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px }
+.field-group input[type=text], .field-group textarea { width:100%; padding:9px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:.9rem; color:#111827; font-family:inherit; box-sizing:border-box; transition:.15s }
+.field-group input[type=text]:focus, .field-group textarea:focus { outline:none; border-color:#2563eb; box-shadow:0 0 0 3px #2563eb18 }
+.field-group textarea { resize:vertical; min-height:80px; line-height:1.6 }
+</style>
+
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-info-circle"></i> Konten Halaman Tentang</h1>
+    <p>Perubahan langsung tampil di <a href="/tentang" target="_blank" style="color:#2563eb">/tentang</a></p>
+  </div>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<form action="/admin/tentang" method="POST">
+
+  <!-- Informasi Penelitian -->
+  <div class="tentang-section">
+    <div class="tentang-section-header">
+      <i class="fas fa-book-open" style="color:#2563eb"></i>
+      <h3>Informasi Penelitian</h3>
+    </div>
+    <div class="tentang-section-body">
+      <div class="field-group">
+        <label>Judul Penelitian</label>
+        <textarea name="judul_penelitian" rows="3">${k.judul_penelitian||''}</textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="field-group">
+          <label>Jenis</label>
+          <input type="text" name="jenis" value="${k.jenis||''}">
+        </div>
+        <div class="field-group">
+          <label>Tahun</label>
+          <input type="text" name="tahun" value="${k.tahun||''}">
+        </div>
+        <div class="field-group">
+          <label>Grup Riset</label>
+          <input type="text" name="grup_riset" value="${k.grup_riset||''}">
+        </div>
+        <div class="field-group">
+          <label>Skema Penelitian</label>
+          <input type="text" name="skema" value="${k.skema||''}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deskripsi Aplikasi -->
+  <div class="tentang-section">
+    <div class="tentang-section-header">
+      <i class="fas fa-shield-halved" style="color:#16a34a"></i>
+      <h3>Tentang Aplikasi SafeHear</h3>
+    </div>
+    <div class="tentang-section-body">
+      <div class="field-group">
+        <label>Deskripsi Aplikasi</label>
+        <textarea name="deskripsi_app" rows="4">${k.deskripsi_app||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label>Deskripsi Pendekatan / Metode</label>
+        <textarea name="deskripsi_metode" rows="4">${k.deskripsi_metode||''}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Institusi -->
+  <div class="tentang-section">
+    <div class="tentang-section-header">
+      <i class="fas fa-university" style="color:#7c3aed"></i>
+      <h3>Dukungan Institusi</h3>
+    </div>
+    <div class="tentang-section-body">
+      <div class="field-group">
+        <label>Nama Program Studi</label>
+        <input type="text" name="institusi_nama" value="${k.institusi_nama||''}">
+      </div>
+      <div class="field-group">
+        <label>Fakultas / Sekolah</label>
+        <input type="text" name="institusi_fakultas" value="${k.institusi_fakultas||''}">
+      </div>
+      <div class="field-group">
+        <label>Universitas</label>
+        <input type="text" name="institusi_universitas" value="${k.institusi_universitas||''}">
+      </div>
+    </div>
+  </div>
+
+  <!-- Tujuan Penelitian -->
+  <div class="tentang-section">
+    <div class="tentang-section-header">
+      <i class="fas fa-bullseye" style="color:#ef4444"></i>
+      <h3>Tujuan Penelitian</h3>
+    </div>
+    <div class="tentang-section-body">
+      <div class="field-group">
+        <label>Tujuan 1</label>
+        <textarea name="tujuan_1" rows="3">${k.tujuan_1||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label>Tujuan 2</label>
+        <textarea name="tujuan_2" rows="3">${k.tujuan_2||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label>Tujuan 3</label>
+        <textarea name="tujuan_3" rows="3">${k.tujuan_3||''}</textarea>
+      </div>
+      <div class="field-group">
+        <label>Tujuan 4</label>
+        <textarea name="tujuan_4" rows="3">${k.tujuan_4||''}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Semua Perubahan</button>
+  </div>
+
+</form>`;
+%>
+<%- include('./partials/layout') %>

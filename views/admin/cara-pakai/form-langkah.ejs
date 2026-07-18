@@ -3,7 +3,56 @@
   activePage = 'cara-pakai';
   const action = row ? `/admin/cara-pakai/langkah/edit/${row.id}` : '/admin/cara-pakai/langkah/tambah';
   const v = row || {};
+  const currentIkon = v.ikon || 'fas fa-check';
+
+  const iconOptions = [
+    { cls: 'fas fa-hands-wash',       label: 'Cuci Tangan' },
+    { cls: 'fas fa-hand-sparkles',    label: 'Bersih' },
+    { cls: 'fas fa-hand-point-up',    label: 'Tunjuk Atas' },
+    { cls: 'fas fa-hands',            label: 'Tangan' },
+    { cls: 'fas fa-rotate-right',     label: 'Putar' },
+    { cls: 'fas fa-ruler',            label: 'Ukuran' },
+    { cls: 'fas fa-compress',         label: 'Gulung/Tekan' },
+    { cls: 'fas fa-circle-dot',       label: 'Titik' },
+    { cls: 'fas fa-ear-listen',       label: 'Telinga' },
+    { cls: 'fas fa-headphones',       label: 'Earmuff' },
+    { cls: 'fas fa-sliders',          label: 'Sesuaikan' },
+    { cls: 'fas fa-check',            label: 'Centang' },
+    { cls: 'fas fa-check-double',     label: 'Cek Ganda' },
+    { cls: 'fas fa-circle-check',     label: 'Cek Bulat' },
+    { cls: 'fas fa-magnifying-glass', label: 'Periksa' },
+    { cls: 'fas fa-shield-halved',    label: 'Perlindungan' },
+    { cls: 'fas fa-soap',             label: 'Sabun' },
+    { cls: 'fas fa-droplet',          label: 'Air' },
+    { cls: 'fas fa-broom',            label: 'Bersihkan' },
+    { cls: 'fas fa-box-open',         label: 'Simpan' },
+    { cls: 'fas fa-person-walking',   label: 'Bergerak' },
+    { cls: 'fas fa-stopwatch',        label: 'Timer' },
+    { cls: 'fas fa-clock',            label: 'Waktu' },
+    { cls: 'fas fa-star',             label: 'Bintang' },
+  ];
+
+  const iconGrid = iconOptions.map(ic => `
+    <div class="icon-pick ${currentIkon===ic.cls?'selected':''}" data-cls="${ic.cls}" title="${ic.label}" onclick="pickIcon('${ic.cls}',this)">
+      <i class="${ic.cls}"></i>
+      <span>${ic.label}</span>
+    </div>`).join('');
+
   body = `
+<style>
+.icon-picker-wrap { border:1px solid #e2e8f0; border-radius:10px; padding:14px; background:#f8fafc }
+.icon-picker-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; max-height:220px; overflow-y:auto }
+.icon-pick { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 6px; border-radius:8px; border:2px solid transparent; cursor:pointer; transition:.15s; font-size:.68rem; color:#64748b; text-align:center; background:#fff }
+.icon-pick i { font-size:1.25rem; color:#475569 }
+.icon-pick:hover { border-color:#93c5fd; background:#eff6ff; color:#2563eb }
+.icon-pick:hover i { color:#2563eb }
+.icon-pick.selected { border-color:#2563eb; background:#dbeafe; color:#1d4ed8 }
+.icon-pick.selected i { color:#1d4ed8 }
+.icon-preview-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:10px 14px; background:#fff; border:1px solid #e2e8f0; border-radius:8px }
+.icon-preview-row i { font-size:1.6rem; color:#2563eb; width:32px; text-align:center }
+.icon-preview-row span { font-size:.85rem; color:#374151; font-family:monospace }
+</style>
+
 <div class="page-header">
   <div><h1>${title}</h1></div>
   <a href="/admin/cara-pakai" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
@@ -16,10 +65,15 @@
         <input type="number" name="nomor" value="${v.nomor||''}" min="1" required>
       </div>
       <div class="form-group">
-        <label>Ikon FontAwesome</label>
-        <input type="text" name="ikon" value="${v.ikon||'fas fa-check'}" placeholder="fas fa-check">
+        <label>Jenis Earplug <span class="req">*</span></label>
+        <select name="jenis">
+          <option value="Busa" ${v.jenis==='Busa'||!v.jenis?'selected':''}>Busa</option>
+          <option value="Silikon" ${v.jenis==='Silikon'?'selected':''}>Silikon</option>
+          <option value="Earmuff" ${v.jenis==='Earmuff'?'selected':''}>Earmuff</option>
+        </select>
       </div>
     </div>
+
     <div class="form-group">
       <label>Judul Langkah <span class="req">*</span></label>
       <input type="text" name="judul" value="${v.judul||''}" required>
@@ -28,12 +82,35 @@
       <label>Deskripsi <span class="req">*</span></label>
       <textarea name="deskripsi" rows="4" required>${v.deskripsi||''}</textarea>
     </div>
+
+    <div class="form-group">
+      <label>Ikon</label>
+      <input type="hidden" name="ikon" id="ikonInput" value="${currentIkon}">
+      <div class="icon-picker-wrap">
+        <div class="icon-preview-row">
+          <i id="ikonPreview" class="${currentIkon}"></i>
+          <span id="ikonClass">${currentIkon}</span>
+        </div>
+        <div class="icon-picker-grid">${iconGrid}</div>
+      </div>
+    </div>
+
     ${row ? `<div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" ${v.is_active?'checked':''}><span>Aktif</span></label></div>` : ''}
     <div class="form-actions">
       <a href="/admin/cara-pakai" class="btn btn-outline">Batal</a>
       <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
     </div>
   </form>
-</div>`;
+</div>
+
+<script>
+function pickIcon(cls, el) {
+  document.getElementById('ikonInput').value = cls;
+  document.getElementById('ikonPreview').className = cls;
+  document.getElementById('ikonClass').textContent = cls;
+  document.querySelectorAll('.icon-pick').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>`;
 %>
 <%- include('../partials/layout') %>

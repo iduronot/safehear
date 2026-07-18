@@ -23,6 +23,19 @@ ${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div
       <textarea name="pertanyaan" rows="3" required placeholder="Tulis pertanyaan survei...">${v.pertanyaan||''}</textarea>
     </div>
 
+    <div class="form-group">
+      <label>Kategori / Domain <span style="color:#9ca3af;font-weight:400">(opsional)</span></label>
+      <select name="kategori_id">
+        <option value="">— Tidak dikategorikan —</option>
+        ${(typeof kategoriList !== 'undefined' ? kategoriList : []).map(k =>
+          `<option value="${k.id}" ${v.kategori_id == k.id ? 'selected' : ''}>${k.nama}</option>`
+        ).join('')}
+      </select>
+      <div style="font-size:.75rem;color:#94a3b8;margin-top:4px">
+        <a href="/admin/survei-kategori" target="_blank" style="color:#2563eb">Kelola kategori</a>
+      </div>
+    </div>
+
     <div class="form-row">
       <div class="form-group">
         <label>Tipe Jawaban</label>

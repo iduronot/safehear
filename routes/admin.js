@@ -4,6 +4,30 @@ const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 const { requireLogin } = require('../middleware/auth');
 const XLSX = require('xlsx');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Multer — informasi (gambar + PDF)
+const informasiStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = path.join(__dirname, '../public/uploads/informasi');
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, Date.now() + '-' + Math.random().toString(36).slice(2) + ext);
+  }
+});
+const informasiUpload = multer({
+  storage: informasiStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['.jpg','.jpeg','.png','.webp','.pdf'];
+    cb(null, allowed.includes(path.extname(file.originalname).toLowerCase()));
+  }
+}).fields([{ name: 'gambar', maxCount: 1 }, { name: 'file_pdf', maxCount: 1 }]);
 
 // Helper: flash via session
 function flash(req, type, msg) {
@@ -137,6 +161,86 @@ router.post('/pengingat/hapus/:id', requireLogin, async (req, res) => {
   res.redirect('/admin/pengingat');
 });
 
+// ===================== TENTANG =====================
+router.get('/tentang', requireLogin, async (req, res) => {
+  const [rows] = await db.query("SELECT kunci,nilai FROM halaman_konten WHERE halaman='tentang'");
+  const k = {};
+  rows.forEach(r => k[r.kunci] = r.nilai);
+  res.render('admin/tentang', { admin: req.session.adminNama, k, flash: getFlash(req) });
+});
+router.post('/tentang', requireLogin, async (req, res) => {
+  const fields = ['judul_penelitian','jenis','tahun','grup_riset','skema','deskripsi_app','deskripsi_metode','institusi_nama','institusi_fakultas','institusi_universitas','tujuan_1','tujuan_2','tujuan_3','tujuan_4'];
+  for (const kunci of fields) {
+    await db.query("UPDATE halaman_konten SET nilai=? WHERE halaman='tentang' AND kunci=?", [req.body[kunci]||'', kunci]);
+  }
+  flash(req, 'success', 'Konten halaman Tentang berhasil disimpan');
+  res.redirect('/admin/tentang');
+});
+
+// ===================== PERBANDINGAN APD =====================
+router.get('/perbandingan', requireLogin, async (req, res) => {
+  const [list] = await db.query('SELECT * FROM perbandingan_apd ORDER BY urutan, id');
+  res.render('admin/perbandingan/index', { admin: req.session.adminNama, list, flash: getFlash(req) });
+});
+router.get('/perbandingan/tambah', requireLogin, (req, res) => {
+  res.render('admin/perbandingan/form', { admin: req.session.adminNama, row: null, flash: getFlash(req) });
+});
+router.post('/perbandingan/tambah', requireLogin, async (req, res) => {
+  const { nama, subtitle, deskripsi, nrr_min, nrr_max, material, cara_penggunaan, dapat_berulang, kelebihan, kekurangan, warna, ikon, peringkat, urutan } = req.body;
+  await db.query('INSERT INTO perbandingan_apd (nama,subtitle,deskripsi,nrr_min,nrr_max,material,cara_penggunaan,dapat_berulang,kelebihan,kekurangan,warna,ikon,peringkat,urutan) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    [nama, subtitle||'', deskripsi||'', nrr_min||0, nrr_max||0, material||'', cara_penggunaan||'', dapat_berulang?1:0, kelebihan||'', kekurangan||'', warna||'#3b82f6', ikon||'fas fa-shield-halved', peringkat||0, urutan||0]);
+  flash(req, 'success', `${nama} berhasil ditambahkan`);
+  res.redirect('/admin/perbandingan');
+});
+router.get('/perbandingan/edit/:id', requireLogin, async (req, res) => {
+  const [[row]] = await db.query('SELECT * FROM perbandingan_apd WHERE id=?', [req.params.id]);
+  res.render('admin/perbandingan/form', { admin: req.session.adminNama, row, flash: getFlash(req) });
+});
+router.post('/perbandingan/edit/:id', requireLogin, async (req, res) => {
+  const { nama, subtitle, deskripsi, nrr_min, nrr_max, material, cara_penggunaan, dapat_berulang, kelebihan, kekurangan, warna, ikon, peringkat, urutan, is_active } = req.body;
+  await db.query('UPDATE perbandingan_apd SET nama=?,subtitle=?,deskripsi=?,nrr_min=?,nrr_max=?,material=?,cara_penggunaan=?,dapat_berulang=?,kelebihan=?,kekurangan=?,warna=?,ikon=?,peringkat=?,urutan=?,is_active=? WHERE id=?',
+    [nama, subtitle||'', deskripsi||'', nrr_min||0, nrr_max||0, material||'', cara_penggunaan||'', dapat_berulang?1:0, kelebihan||'', kekurangan||'', warna||'#3b82f6', ikon||'fas fa-shield-halved', peringkat||0, urutan||0, is_active?1:0, req.params.id]);
+  flash(req, 'success', `${nama} berhasil diperbarui`);
+  res.redirect('/admin/perbandingan');
+});
+router.post('/perbandingan/hapus/:id', requireLogin, async (req, res) => {
+  await db.query('DELETE FROM perbandingan_apd WHERE id=?', [req.params.id]);
+  flash(req, 'success', 'Data APD berhasil dihapus');
+  res.redirect('/admin/perbandingan');
+});
+
+// ===================== SOSIAL MEDIA =====================
+router.get('/sosmed', requireLogin, async (req, res) => {
+  const [list] = await db.query('SELECT * FROM sosial_media ORDER BY urutan, id');
+  res.render('admin/sosmed/index', { admin: req.session.adminNama, list, flash: getFlash(req) });
+});
+router.get('/sosmed/tambah', requireLogin, (req, res) => {
+  res.render('admin/sosmed/form', { admin: req.session.adminNama, row: null, flash: getFlash(req) });
+});
+router.post('/sosmed/tambah', requireLogin, async (req, res) => {
+  const { platform, ikon, url, warna, urutan } = req.body;
+  await db.query('INSERT INTO sosial_media (platform,ikon,url,warna,urutan) VALUES (?,?,?,?,?)',
+    [platform, ikon, url, warna || '#64748b', urutan || 0]);
+  flash(req, 'success', `${platform} berhasil ditambahkan`);
+  res.redirect('/admin/sosmed');
+});
+router.get('/sosmed/edit/:id', requireLogin, async (req, res) => {
+  const [[row]] = await db.query('SELECT * FROM sosial_media WHERE id=?', [req.params.id]);
+  res.render('admin/sosmed/form', { admin: req.session.adminNama, row, flash: getFlash(req) });
+});
+router.post('/sosmed/edit/:id', requireLogin, async (req, res) => {
+  const { platform, ikon, url, warna, urutan, is_active } = req.body;
+  await db.query('UPDATE sosial_media SET platform=?,ikon=?,url=?,warna=?,urutan=?,is_active=? WHERE id=?',
+    [platform, ikon, url, warna || '#64748b', urutan || 0, is_active ? 1 : 0, req.params.id]);
+  flash(req, 'success', `${platform} berhasil diperbarui`);
+  res.redirect('/admin/sosmed');
+});
+router.post('/sosmed/hapus/:id', requireLogin, async (req, res) => {
+  await db.query('DELETE FROM sosial_media WHERE id=?', [req.params.id]);
+  flash(req, 'success', 'Sosial media berhasil dihapus');
+  res.redirect('/admin/sosmed');
+});
+
 // ===================== CARA PAKAI =====================
 router.get('/cara-pakai', requireLogin, async (req, res) => {
   const [langkah] = await db.query('SELECT * FROM cara_pakai_langkah ORDER BY nomor');
@@ -147,9 +251,9 @@ router.get('/cara-pakai/langkah/tambah', requireLogin, (req, res) => {
   res.render('admin/cara-pakai/form-langkah', { admin: req.session.adminNama, row: null, flash: getFlash(req) });
 });
 router.post('/cara-pakai/langkah/tambah', requireLogin, async (req, res) => {
-  const { nomor, judul, deskripsi, ikon } = req.body;
-  await db.query('INSERT INTO cara_pakai_langkah (nomor,judul,deskripsi,ikon) VALUES (?,?,?,?)',
-    [nomor, judul, deskripsi, ikon || 'fas fa-check']);
+  const { nomor, jenis, judul, deskripsi, ikon } = req.body;
+  await db.query('INSERT INTO cara_pakai_langkah (nomor,jenis,judul,deskripsi,ikon) VALUES (?,?,?,?,?)',
+    [nomor, jenis || 'Busa', judul, deskripsi, ikon || 'fas fa-check']);
   flash(req, 'success', 'Langkah berhasil ditambahkan');
   res.redirect('/admin/cara-pakai');
 });
@@ -158,9 +262,9 @@ router.get('/cara-pakai/langkah/edit/:id', requireLogin, async (req, res) => {
   res.render('admin/cara-pakai/form-langkah', { admin: req.session.adminNama, row, flash: getFlash(req) });
 });
 router.post('/cara-pakai/langkah/edit/:id', requireLogin, async (req, res) => {
-  const { nomor, judul, deskripsi, ikon, is_active } = req.body;
-  await db.query('UPDATE cara_pakai_langkah SET nomor=?,judul=?,deskripsi=?,ikon=?,is_active=? WHERE id=?',
-    [nomor, judul, deskripsi, ikon, is_active ? 1 : 0, req.params.id]);
+  const { nomor, jenis, judul, deskripsi, ikon, is_active } = req.body;
+  await db.query('UPDATE cara_pakai_langkah SET nomor=?,jenis=?,judul=?,deskripsi=?,ikon=?,is_active=? WHERE id=?',
+    [nomor, jenis || 'Busa', judul, deskripsi, ikon, is_active ? 1 : 0, req.params.id]);
   flash(req, 'success', 'Langkah berhasil diperbarui');
   res.redirect('/admin/cara-pakai');
 });
@@ -261,14 +365,22 @@ router.post('/quiz/hapus/:id', requireLogin, async (req, res) => {
 
 // ===================== KONTEN HALAMAN =====================
 router.get('/konten', requireLogin, async (req, res) => {
-  const [rows] = await db.query('SELECT * FROM halaman_konten ORDER BY halaman,kunci');
-  // Group by halaman
+  const halaman = req.query.halaman || null;
+  const pageLabels = { home:'Home', kebisingan:'Tentang Kebisingan', earplug:'Earplug', 'cara-pakai':'Cara Pakai', simulasi:'Simulasi Risiko', perusahaan:'Perusahaan' };
+  let rows;
+  if (halaman) {
+    [rows] = await db.query('SELECT * FROM halaman_konten WHERE halaman=? ORDER BY kunci', [halaman]);
+  } else {
+    [rows] = await db.query('SELECT * FROM halaman_konten ORDER BY halaman,kunci');
+  }
   const grouped = {};
   rows.forEach(r => {
     if (!grouped[r.halaman]) grouped[r.halaman] = [];
     grouped[r.halaman].push(r);
   });
-  res.render('admin/konten/index', { admin: req.session.adminNama, grouped, flash: getFlash(req) });
+  const activeHalaman = halaman ? `konten-${halaman}` : 'konten';
+  const pageTitle = halaman ? `Konten — ${pageLabels[halaman]||halaman}` : 'Semua Konten Halaman';
+  res.render('admin/konten/index', { admin: req.session.adminNama, grouped, halaman, pageTitle, activeHalaman, flash: getFlash(req) });
 });
 router.post('/konten/update', requireLogin, async (req, res) => {
   // Field names pakai prefix k_ (misal k_1, k_3) agar tidak di-parse sebagai array
@@ -283,8 +395,9 @@ router.post('/konten/update', requireLogin, async (req, res) => {
     }
   }
   await Promise.all(promises);
-  flash(req, 'success', `${promises.length} konten halaman berhasil disimpan`);
-  res.redirect('/admin/konten');
+  flash(req, 'success', `${promises.length} konten berhasil disimpan`);
+  const redirectHalaman = req.query.halaman ? `?halaman=${req.query.halaman}` : '';
+  res.redirect('/admin/konten' + redirectHalaman);
 });
 
 // ===================== SKALA dB =====================
@@ -319,11 +432,59 @@ router.post('/db-scale/hapus/:id', requireLogin, async (req, res) => {
   res.redirect('/admin/db-scale');
 });
 
+// ===================== SURVEI KATEGORI =====================
+router.get('/survei-kategori', requireLogin, async (req, res) => {
+  const [rows] = await db.query(
+    `SELECT sk.*, COUNT(sp.id) AS jumlah_soal
+     FROM survei_kategori sk
+     LEFT JOIN survei_pertanyaan sp ON sp.kategori_id = sk.id
+     GROUP BY sk.id ORDER BY sk.urutan, sk.id`
+  );
+  res.render('admin/survei/kategori-index', { admin: req.session.adminNama, rows, flash: getFlash(req) });
+});
+
+router.get('/survei-kategori/tambah', requireLogin, (req, res) => {
+  res.render('admin/survei/kategori-form', { admin: req.session.adminNama, row: null, mode: 'tambah', flash: getFlash(req) });
+});
+
+router.post('/survei-kategori/tambah', requireLogin, async (req, res) => {
+  const { nama, deskripsi, urutan, is_active } = req.body;
+  if (!nama) { flash(req, 'error', 'Nama kategori wajib diisi.'); return res.redirect('/admin/survei-kategori/tambah'); }
+  await db.query('INSERT INTO survei_kategori (nama,deskripsi,urutan,is_active) VALUES (?,?,?,?)',
+    [nama.trim(), deskripsi || null, parseInt(urutan) || 0, is_active ? 1 : 0]);
+  flash(req, 'success', `Kategori "${nama}" berhasil ditambahkan.`);
+  res.redirect('/admin/survei-kategori');
+});
+
+router.get('/survei-kategori/edit/:id', requireLogin, async (req, res) => {
+  const [[row]] = await db.query('SELECT * FROM survei_kategori WHERE id=?', [req.params.id]);
+  if (!row) return res.redirect('/admin/survei-kategori');
+  res.render('admin/survei/kategori-form', { admin: req.session.adminNama, row, mode: 'edit', flash: getFlash(req) });
+});
+
+router.post('/survei-kategori/edit/:id', requireLogin, async (req, res) => {
+  const { nama, deskripsi, urutan, is_active } = req.body;
+  if (!nama) { flash(req, 'error', 'Nama kategori wajib diisi.'); return res.redirect(`/admin/survei-kategori/edit/${req.params.id}`); }
+  await db.query('UPDATE survei_kategori SET nama=?,deskripsi=?,urutan=?,is_active=? WHERE id=?',
+    [nama.trim(), deskripsi || null, parseInt(urutan) || 0, is_active ? 1 : 0, req.params.id]);
+  flash(req, 'success', 'Kategori berhasil diperbarui.');
+  res.redirect('/admin/survei-kategori');
+});
+
+router.post('/survei-kategori/hapus/:id', requireLogin, async (req, res) => {
+  const [[{ jml }]] = await db.query('SELECT COUNT(*) AS jml FROM survei_pertanyaan WHERE kategori_id=?', [req.params.id]);
+  if (jml > 0) { flash(req, 'error', 'Kategori tidak bisa dihapus karena masih digunakan oleh soal.'); return res.redirect('/admin/survei-kategori'); }
+  await db.query('DELETE FROM survei_kategori WHERE id=?', [req.params.id]);
+  flash(req, 'success', 'Kategori berhasil dihapus.');
+  res.redirect('/admin/survei-kategori');
+});
+
 // ===================== SURVEI PEKERJA (KELOLA PERTANYAAN) =====================
 router.get('/survei', requireLogin, async (req, res) => {
   const [pertanyaan] = await db.query(
-    `SELECT sp.*, COUNT(spp.periode_id) AS jumlah_periode
+    `SELECT sp.*, sk.nama AS kategori_nama, COUNT(spp.periode_id) AS jumlah_periode
      FROM survei_pertanyaan sp
+     LEFT JOIN survei_kategori sk ON sk.id = sp.kategori_id
      LEFT JOIN survei_periode_pertanyaan spp ON spp.pertanyaan_id = sp.id
      GROUP BY sp.id ORDER BY sp.urutan`
   );
@@ -337,13 +498,14 @@ router.get('/survei', requireLogin, async (req, res) => {
   ).catch(() => [[]]);
   res.render('admin/survei/index', { admin: req.session.adminNama, pertanyaan, periodeStats, flash: getFlash(req) });
 });
-router.get('/survei/tambah', requireLogin, (req, res) => {
-  res.render('admin/survei/form', { admin: req.session.adminNama, row: null, flash: getFlash(req) });
+router.get('/survei/tambah', requireLogin, async (req, res) => {
+  const [kategoriList] = await db.query('SELECT * FROM survei_kategori WHERE is_active=1 ORDER BY urutan,nama');
+  res.render('admin/survei/form', { admin: req.session.adminNama, row: null, kategoriList, flash: getFlash(req) });
 });
 router.post('/survei/tambah', requireLogin, async (req, res) => {
-  const { pertanyaan, tipe, urutan } = req.body;
-  const [ins] = await db.query('INSERT INTO survei_pertanyaan (pertanyaan,tipe,urutan) VALUES (?,?,?)',
-    [pertanyaan, tipe || 'radio', urutan || 0]);
+  const { pertanyaan, tipe, urutan, kategori_id } = req.body;
+  const [ins] = await db.query('INSERT INTO survei_pertanyaan (pertanyaan,tipe,urutan,kategori_id) VALUES (?,?,?,?)',
+    [pertanyaan, tipe || 'radio', urutan || 0, kategori_id || null]);
   // Simpan opsi jika tipe radio
   if ((tipe || 'radio') === 'radio') {
     const opsiArr = Array.isArray(req.body.opsi) ? req.body.opsi : [req.body.opsi].filter(Boolean);
@@ -377,7 +539,8 @@ router.get('/survei/edit/:id', requireLogin, async (req, res) => {
     return res.redirect('/admin/survei');
   }
   const [opsi] = await db.query('SELECT * FROM survei_opsi WHERE pertanyaan_id=? ORDER BY urutan', [req.params.id]);
-  res.render('admin/survei/form', { admin: req.session.adminNama, row, opsi, flash: getFlash(req) });
+  const [kategoriList] = await db.query('SELECT * FROM survei_kategori WHERE is_active=1 ORDER BY urutan,nama');
+  res.render('admin/survei/form', { admin: req.session.adminNama, row, opsi, kategoriList, flash: getFlash(req) });
 });
 router.post('/survei/edit/:id', requireLogin, async (req, res) => {
   const [[{ jml }]] = await db.query('SELECT COUNT(*) AS jml FROM survei_periode_pertanyaan WHERE pertanyaan_id=?', [req.params.id]);
@@ -385,9 +548,9 @@ router.post('/survei/edit/:id', requireLogin, async (req, res) => {
     flash(req, 'error', 'Pertanyaan tidak dapat diedit karena sudah digunakan oleh periode survei.');
     return res.redirect('/admin/survei');
   }
-  const { pertanyaan, tipe, urutan, is_active } = req.body;
-  await db.query('UPDATE survei_pertanyaan SET pertanyaan=?,tipe=?,urutan=?,is_active=? WHERE id=?',
-    [pertanyaan, tipe, urutan || 0, is_active ? 1 : 0, req.params.id]);
+  const { pertanyaan, tipe, urutan, is_active, kategori_id } = req.body;
+  await db.query('UPDATE survei_pertanyaan SET pertanyaan=?,tipe=?,urutan=?,is_active=?,kategori_id=? WHERE id=?',
+    [pertanyaan, tipe, urutan || 0, is_active ? 1 : 0, kategori_id || null, req.params.id]);
   await db.query('DELETE FROM survei_opsi WHERE pertanyaan_id=?', [req.params.id]);
   if (tipe === 'radio') {
     const opsiArr = Array.isArray(req.body.opsi) ? req.body.opsi : [req.body.opsi].filter(Boolean);
@@ -425,8 +588,10 @@ router.get('/survei-periode/:id/detail', requireLogin, async (req, res) => {
   const [[periode]] = await db.query('SELECT * FROM survei_periode WHERE id=?', [req.params.id]);
   if (!periode) return res.redirect('/admin/survei-periode');
   const [pertanyaan] = await db.query(
-    `SELECT sp.* FROM survei_pertanyaan sp
+    `SELECT sp.*, sk.nama AS kategori_nama
+     FROM survei_pertanyaan sp
      JOIN survei_periode_pertanyaan spp ON spp.pertanyaan_id = sp.id
+     LEFT JOIN survei_kategori sk ON sk.id = sp.kategori_id
      WHERE spp.periode_id=? ORDER BY spp.urutan`,
     [req.params.id]
   );
@@ -436,13 +601,13 @@ router.get('/survei-periode/:id/detail', requireLogin, async (req, res) => {
   res.render('admin/survei/periode-detail', { admin: req.session.adminNama, periode, pertanyaan, jumlahPengisian, flash: getFlash(req) });
 });
 router.get('/survei-periode/tambah', requireLogin, async (req, res) => {
-  const [bankSoal] = await db.query('SELECT * FROM survei_pertanyaan WHERE is_active=1 ORDER BY urutan');
+  const [bankSoal] = await db.query(`SELECT sp.*, sk.nama AS kategori_nama FROM survei_pertanyaan sp LEFT JOIN survei_kategori sk ON sk.id=sp.kategori_id WHERE sp.is_active=1 ORDER BY sp.urutan`);
   res.render('admin/survei/periode-form', { admin: req.session.adminNama, row: null, mode: 'tambah', bankSoal, selectedIds: [], flash: getFlash(req) });
 });
 router.post('/survei-periode/tambah', requireLogin, async (req, res) => {
-  const { nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, pertanyaan_ids } = req.body;
-  const [ins] = await db.query('INSERT INTO survei_periode (nama,deskripsi,kategori,tanggal_mulai,tanggal_selesai) VALUES (?,?,?,?,?)',
-    [nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai]);
+  const { nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, nilai_pembagi, pertanyaan_ids } = req.body;
+  const [ins] = await db.query('INSERT INTO survei_periode (nama,deskripsi,kategori,tanggal_mulai,tanggal_selesai,nilai_pembagi) VALUES (?,?,?,?,?,?)',
+    [nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, parseFloat(nilai_pembagi)||100]);
   const ids = Array.isArray(pertanyaan_ids) ? pertanyaan_ids : pertanyaan_ids ? [pertanyaan_ids] : [];
   for (let i = 0; i < ids.length; i++) {
     await db.query('INSERT INTO survei_periode_pertanyaan (periode_id,pertanyaan_id,urutan) VALUES (?,?,?)', [ins.insertId, ids[i], i + 1]);
@@ -458,7 +623,7 @@ router.get('/survei-periode/edit/:id', requireLogin, async (req, res) => {
     flash(req, 'error', 'Periode tidak dapat diedit karena sudah ada pengisian dari pekerja.');
     return res.redirect('/admin/survei-periode');
   }
-  const [bankSoal] = await db.query('SELECT * FROM survei_pertanyaan WHERE is_active=1 ORDER BY urutan');
+  const [bankSoal] = await db.query(`SELECT sp.*, sk.nama AS kategori_nama FROM survei_pertanyaan sp LEFT JOIN survei_kategori sk ON sk.id=sp.kategori_id WHERE sp.is_active=1 ORDER BY sp.urutan`);
   const [selected] = await db.query('SELECT pertanyaan_id FROM survei_periode_pertanyaan WHERE periode_id=? ORDER BY urutan', [req.params.id]);
   const selectedIds = selected.map(s => String(s.pertanyaan_id));
   res.render('admin/survei/periode-form', { admin: req.session.adminNama, row, mode: 'edit', bankSoal, selectedIds, flash: getFlash(req) });
@@ -469,9 +634,9 @@ router.post('/survei-periode/edit/:id', requireLogin, async (req, res) => {
     flash(req, 'error', 'Periode tidak dapat diedit karena sudah ada pengisian dari pekerja.');
     return res.redirect('/admin/survei-periode');
   }
-  const { nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, is_active, pertanyaan_ids } = req.body;
-  await db.query('UPDATE survei_periode SET nama=?,deskripsi=?,kategori=?,tanggal_mulai=?,tanggal_selesai=?,is_active=? WHERE id=?',
-    [nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, is_active ? 1 : 0, req.params.id]);
+  const { nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, is_active, nilai_pembagi, pertanyaan_ids } = req.body;
+  await db.query('UPDATE survei_periode SET nama=?,deskripsi=?,kategori=?,tanggal_mulai=?,tanggal_selesai=?,is_active=?,nilai_pembagi=? WHERE id=?',
+    [nama, deskripsi, kategori, tanggal_mulai, tanggal_selesai, is_active ? 1 : 0, parseFloat(nilai_pembagi)||100, req.params.id]);
   await db.query('DELETE FROM survei_periode_pertanyaan WHERE periode_id=?', [req.params.id]);
   const ids = Array.isArray(pertanyaan_ids) ? pertanyaan_ids : pertanyaan_ids ? [pertanyaan_ids] : [];
   for (let i = 0; i < ids.length; i++) {
@@ -497,7 +662,7 @@ router.get('/survei-periode/:id/hasil', requireLogin, async (req, res) => {
 
   // Daftar responden
   const [responden] = await db.query(
-    `SELECT sh.id, sh.created_at, pu.nama, pu.email, pp.bagian, pp.jabatan, pp.nomor_pekerja, pp.nama_perusahaan
+    `SELECT sh.id, sh.created_at, sh.total_skor, pu.nama, pu.email, pp.bagian, pp.jabatan, pp.nomor_pekerja, pp.nama_perusahaan
      FROM survei_hasil sh
      JOIN pekerja_users pu ON pu.id = sh.user_id
      LEFT JOIN pekerja_profil pp ON pp.user_id = sh.user_id
@@ -505,15 +670,31 @@ router.get('/survei-periode/:id/hasil', requireLogin, async (req, res) => {
     [req.params.id]
   );
 
-  // Pertanyaan yang dipakai di periode ini
+  // Pertanyaan yang dipakai di periode ini + kategori
   const [pertanyaan] = await db.query(
-    `SELECT sp.* FROM survei_pertanyaan sp
+    `SELECT sp.*, sk.nama AS kategori_nama
+     FROM survei_pertanyaan sp
      JOIN survei_periode_pertanyaan spp ON spp.pertanyaan_id = sp.id
+     LEFT JOIN survei_kategori sk ON sk.id = sp.kategori_id
      WHERE spp.periode_id=? ORDER BY spp.urutan`,
     [req.params.id]
   );
 
-  // Semua jawaban untuk periode ini beserta opsi
+  // Opsi setiap pertanyaan (terurut)
+  const pIds = pertanyaan.map(p => p.id);
+  const opsiMap = {};
+  if (pIds.length) {
+    const [opsiRows] = await db.query(
+      `SELECT * FROM survei_opsi WHERE pertanyaan_id IN (${pIds.map(()=>'?').join(',')}) ORDER BY urutan`,
+      pIds
+    );
+    for (const o of opsiRows) {
+      if (!opsiMap[o.pertanyaan_id]) opsiMap[o.pertanyaan_id] = [];
+      opsiMap[o.pertanyaan_id].push(o);
+    }
+  }
+
+  // Semua jawaban untuk periode ini
   const [jawaban] = await db.query(
     `SELECT j.pertanyaan_id, j.jawaban
      FROM survei_jawaban j
@@ -522,15 +703,27 @@ router.get('/survei-periode/:id/hasil', requireLogin, async (req, res) => {
     [req.params.id]
   );
 
-  // Rekapitulasi per pertanyaan
+  // Rekapitulasi per pertanyaan — ikuti urutan opsi
   const rekap = {};
   for (const p of pertanyaan) {
-    rekap[p.id] = { pertanyaan: p.pertanyaan, tipe: p.tipe, jawaban: {} };
+    const opsiTerurut = opsiMap[p.id] || [];
+    const jawabanInit = {};
+    for (const o of opsiTerurut) jawabanInit[o.teks] = 0; // inisialisasi 0 sesuai urutan opsi
+    rekap[p.id] = {
+      pertanyaan: p.pertanyaan, tipe: p.tipe,
+      kategori_nama: p.kategori_nama || null,
+      opsi: opsiTerurut,
+      jawaban: jawabanInit
+    };
   }
   for (const j of jawaban) {
     if (!rekap[j.pertanyaan_id]) continue;
     const val = j.jawaban || '(kosong)';
-    rekap[j.pertanyaan_id].jawaban[val] = (rekap[j.pertanyaan_id].jawaban[val] || 0) + 1;
+    if (rekap[j.pertanyaan_id].jawaban[val] !== undefined) {
+      rekap[j.pertanyaan_id].jawaban[val]++;
+    } else {
+      rekap[j.pertanyaan_id].jawaban[val] = 1;
+    }
   }
 
   // Distribusi bagian responden
@@ -552,7 +745,7 @@ router.get('/survei-periode/:id/export', requireLogin, async (req, res) => {
   if (!periode) return res.redirect('/admin/survei-periode');
 
   const [responden] = await db.query(
-    `SELECT sh.id AS hasil_id, sh.created_at, pu.nama, pu.email, pp.bagian, pp.jabatan, pp.nomor_pekerja, pp.nama_perusahaan
+    `SELECT sh.id AS hasil_id, sh.created_at, sh.total_skor, pu.nama, pu.email, pp.bagian, pp.jabatan, pp.nomor_pekerja, pp.nama_perusahaan
      FROM survei_hasil sh
      JOIN pekerja_users pu ON pu.id = sh.user_id
      LEFT JOIN pekerja_profil pp ON pp.user_id = sh.user_id
@@ -585,11 +778,18 @@ router.get('/survei-periode/:id/export', requireLogin, async (req, res) => {
   const wb = XLSX.utils.book_new();
 
   // ---- Sheet 1: Daftar Responden + Jawaban ----
-  const headers = ['No', 'No. Pekerja', 'Nama', 'Email', 'Bagian', 'Jabatan', 'Perusahaan', 'Waktu Isi',
-    ...pertanyaan.map((p, i) => `P${i+1}: ${p.pertanyaan}`)];
+  const nilaiPembagi = parseFloat(periode.nilai_pembagi) || 100;
+  const headers = [
+    'No', 'No. Pekerja', 'Nama', 'Email', 'Bagian', 'Jabatan', 'Perusahaan', 'Waktu Isi',
+    'Total Skor', `Persentase (/ ${nilaiPembagi})`, 'Kategori Kepatuhan',
+    ...pertanyaan.map((p, i) => `P${i+1}: ${p.pertanyaan}`)
+  ];
 
   const rows = responden.map((r, i) => {
-    const jwb = jawabanMap[r.hasil_id] || {};
+    const jwb    = jawabanMap[r.hasil_id] || {};
+    const skor   = r.total_skor != null ? parseFloat(r.total_skor) : null;
+    const persen = skor !== null ? parseFloat((skor / nilaiPembagi * 100).toFixed(1)) : null;
+    const katKepatuhan = persen === null ? '-' : persen >= 80 ? 'Tinggi (≥80%)' : persen >= 60 ? 'Sedang (60–79%)' : 'Rendah (<60%)';
     return [
       i + 1,
       r.nomor_pekerja || '-',
@@ -599,13 +799,17 @@ router.get('/survei-periode/:id/export', requireLogin, async (req, res) => {
       r.jabatan || '-',
       r.nama_perusahaan || '-',
       new Date(r.created_at).toLocaleString('id-ID'),
+      skor !== null ? skor : '-',
+      persen !== null ? persen : '-',
+      katKepatuhan,
       ...pertanyaan.map(p => jwb[p.id] || '-')
     ];
   });
 
   const ws1 = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-  // Auto column width
-  ws1['!cols'] = headers.map((h, i) => ({ wch: i < 8 ? Math.max(h.length, 14) : Math.min(Math.max(h.length, 12), 40) }));
+  ws1['!cols'] = headers.map((h, i) => ({
+    wch: i < 8 ? Math.max(h.length, 14) : i < 11 ? Math.max(h.length, 18) : Math.min(Math.max(h.length, 12), 40)
+  }));
   XLSX.utils.book_append_sheet(wb, ws1, 'Responden & Jawaban');
 
   // ---- Sheet 2: Rekapitulasi ----
@@ -659,8 +863,9 @@ router.get('/survei-hasil', requireLogin, async (req, res) => {
 });
 router.get('/survei-hasil/:id', requireLogin, async (req, res) => {
   const [[info]] = await db.query(
-    `SELECT sh.id, sh.created_at, pu.nama, pu.email, pu.foto, pp.bagian, pp.jabatan, pp.nomor_pekerja, pp.nama_perusahaan,
-            sp.nama AS periode_nama, sp.kategori AS periode_kategori
+    `SELECT sh.id, sh.created_at, sh.total_skor, pu.nama, pu.email, pu.foto,
+            pp.bagian, pp.jabatan, pp.nomor_pekerja, pp.nama_perusahaan,
+            sp.nama AS periode_nama, sp.kategori AS periode_kategori, sp.nilai_pembagi
      FROM survei_hasil sh
      JOIN pekerja_users pu ON pu.id = sh.user_id
      LEFT JOIN pekerja_profil pp ON pp.user_id = sh.user_id
@@ -668,11 +873,16 @@ router.get('/survei-hasil/:id', requireLogin, async (req, res) => {
      WHERE sh.id=?`, [req.params.id]
   );
   if (!info) return res.redirect('/admin/survei-hasil');
+  // Ambil jawaban sesuai urutan pertanyaan di periode (bukan urutan global)
   const [jawaban] = await db.query(
-    `SELECT j.jawaban, p.pertanyaan, p.tipe, p.urutan
+    `SELECT j.jawaban, p.pertanyaan, p.tipe,
+            (SELECT o.nilai FROM survei_opsi o WHERE o.pertanyaan_id=p.id AND o.teks=j.jawaban LIMIT 1) AS nilai_jawaban,
+            (SELECT MAX(o.nilai) FROM survei_opsi o WHERE o.pertanyaan_id=p.id) AS nilai_maks
      FROM survei_jawaban j
      JOIN survei_pertanyaan p ON p.id = j.pertanyaan_id
-     WHERE j.hasil_id=? ORDER BY p.urutan`, [req.params.id]
+     JOIN survei_hasil sh ON sh.id = j.hasil_id
+     LEFT JOIN survei_periode_pertanyaan spp ON spp.pertanyaan_id=p.id AND spp.periode_id=sh.periode_id
+     WHERE j.hasil_id=? ORDER BY COALESCE(spp.urutan, p.urutan)`, [req.params.id]
   );
   res.render('admin/survei/detail', { admin: req.session.adminNama, info, jawaban, flash: getFlash(req) });
 });
@@ -731,6 +941,114 @@ router.post('/profil', requireLogin, async (req, res) => {
   await db.query('UPDATE admin_users SET password_hash=? WHERE id=?', [newHash, req.session.adminId]);
   flash(req, 'success', 'Password berhasil diubah');
   res.redirect('/admin/profil');
+});
+
+// ===================== INFORMASI =====================
+function slugify(str) {
+  return str.toLowerCase()
+    .replace(/[àáâã]/g,'a').replace(/[èéê]/g,'e').replace(/[ìíî]/g,'i')
+    .replace(/[òóô]/g,'o').replace(/[ùúû]/g,'u')
+    .replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-').replace(/-+/g,'-');
+}
+
+// Upload gambar inline (untuk Quill editor)
+const inlineImgUpload = multer({
+  storage: informasiStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    cb(null, ['.jpg','.jpeg','.png','.webp','.gif'].includes(path.extname(file.originalname).toLowerCase()));
+  }
+}).single('gambar');
+
+router.post('/informasi/upload-gambar', requireLogin, (req, res) => {
+  inlineImgUpload(req, res, (err) => {
+    if (err || !req.file) return res.json({ error: err?.message || 'Tidak ada file' });
+    res.json({ url: '/uploads/informasi/' + req.file.filename });
+  });
+});
+
+router.get('/informasi', requireLogin, async (req, res) => {
+  const [rows] = await db.query('SELECT * FROM informasi ORDER BY urutan,created_at DESC');
+  res.render('admin/informasi/index', { admin: req.session.adminNama, rows, flash: getFlash(req) });
+});
+
+router.get('/informasi/tambah', requireLogin, (req, res) => {
+  res.render('admin/informasi/form', { admin: req.session.adminNama, row: null, flash: getFlash(req) });
+});
+
+router.post('/informasi/tambah', requireLogin, (req, res, next) => {
+  informasiUpload(req, res, async (err) => {
+    if (err) { flash(req,'error','Upload gagal: ' + err.message); return res.redirect('/admin/informasi/tambah'); }
+    const { judul, slug, ringkasan, konten, kategori, urutan, is_published } = req.body;
+    const finalSlug = (slug || slugify(judul)).replace(/\s+/g,'-');
+    const gambar = req.files?.gambar?.[0]?.filename || null;
+    const file_pdf = req.files?.file_pdf?.[0]?.filename || null;
+    try {
+      await db.query(
+        'INSERT INTO informasi (judul,slug,ringkasan,konten,gambar,file_pdf,kategori,is_published,urutan) VALUES (?,?,?,?,?,?,?,?,?)',
+        [judul, finalSlug, ringkasan||null, konten||null, gambar, file_pdf, kategori||'Umum', is_published?1:0, parseInt(urutan)||0]
+      );
+      flash(req,'success','Informasi berhasil ditambahkan');
+      res.redirect('/admin/informasi');
+    } catch(e) {
+      flash(req,'error','Gagal simpan: ' + (e.code==='ER_DUP_ENTRY'?'Slug sudah digunakan':e.message));
+      res.redirect('/admin/informasi/tambah');
+    }
+  });
+});
+
+router.get('/informasi/edit/:id', requireLogin, async (req, res) => {
+  const [[row]] = await db.query('SELECT * FROM informasi WHERE id=?', [req.params.id]);
+  if (!row) return res.redirect('/admin/informasi');
+  res.render('admin/informasi/form', { admin: req.session.adminNama, row, flash: getFlash(req) });
+});
+
+router.post('/informasi/edit/:id', requireLogin, (req, res) => {
+  informasiUpload(req, res, async (err) => {
+    if (err) { flash(req,'error','Upload gagal: ' + err.message); return res.redirect('/admin/informasi/edit/'+req.params.id); }
+    const { judul, slug, ringkasan, konten, kategori, urutan, is_published, hapus_gambar, hapus_pdf } = req.body;
+    const [[old]] = await db.query('SELECT gambar,file_pdf FROM informasi WHERE id=?', [req.params.id]);
+    const uploadsDir = path.join(__dirname,'../public/uploads/informasi');
+
+    let gambar = old?.gambar || null;
+    if (hapus_gambar && gambar) { try { fs.unlinkSync(path.join(uploadsDir,gambar)); } catch{} gambar = null; }
+    if (req.files?.gambar?.[0]) {
+      if (gambar) { try { fs.unlinkSync(path.join(uploadsDir,gambar)); } catch{} }
+      gambar = req.files.gambar[0].filename;
+    }
+
+    let file_pdf = old?.file_pdf || null;
+    if (hapus_pdf && file_pdf) { try { fs.unlinkSync(path.join(uploadsDir,file_pdf)); } catch{} file_pdf = null; }
+    if (req.files?.file_pdf?.[0]) {
+      if (file_pdf) { try { fs.unlinkSync(path.join(uploadsDir,file_pdf)); } catch{} }
+      file_pdf = req.files.file_pdf[0].filename;
+    }
+
+    const finalSlug = (slug || slugify(judul)).replace(/\s+/g,'-');
+    try {
+      await db.query(
+        'UPDATE informasi SET judul=?,slug=?,ringkasan=?,konten=?,gambar=?,file_pdf=?,kategori=?,is_published=?,urutan=? WHERE id=?',
+        [judul, finalSlug, ringkasan||null, konten||null, gambar, file_pdf, kategori||'Umum', is_published?1:0, parseInt(urutan)||0, req.params.id]
+      );
+      flash(req,'success','Informasi berhasil diperbarui');
+      res.redirect('/admin/informasi');
+    } catch(e) {
+      flash(req,'error','Gagal simpan: ' + (e.code==='ER_DUP_ENTRY'?'Slug sudah digunakan':e.message));
+      res.redirect('/admin/informasi/edit/'+req.params.id);
+    }
+  });
+});
+
+router.post('/informasi/hapus/:id', requireLogin, async (req, res) => {
+  const [[row]] = await db.query('SELECT gambar,file_pdf FROM informasi WHERE id=?', [req.params.id]);
+  if (row) {
+    const dir = path.join(__dirname,'../public/uploads/informasi');
+    if (row.gambar) try { fs.unlinkSync(path.join(dir,row.gambar)); } catch{}
+    if (row.file_pdf) try { fs.unlinkSync(path.join(dir,row.file_pdf)); } catch{}
+  }
+  await db.query('DELETE FROM informasi WHERE id=?', [req.params.id]);
+  flash(req,'success','Informasi berhasil dihapus');
+  res.redirect('/admin/informasi');
 });
 
 module.exports = router;

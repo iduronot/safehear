@@ -1,6 +1,7 @@
 const axios = require('axios');
-require('dotenv').config();
 
+// Nilai dibaca dari .env — jalankan dengan node langsung (bukan via Claude Code)
+// agar env dari project lain tidak mengoverride
 const CLIENT_ID     = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 const REDIRECT_URI  = (process.env.APP_URL || 'http://localhost:3500') + '/pekerja/auth/google/callback';

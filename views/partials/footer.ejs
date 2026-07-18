@@ -7,9 +7,17 @@
       </a>
       <p>Melindungi pendengaran pekerja industri dari bahaya kebisingan. Kesehatan Anda adalah investasi jangka panjang.</p>
       <div class="footer-socials">
+        <% if (typeof sosmed !== 'undefined' && sosmed.length > 0) { %>
+          <% sosmed.forEach(function(s) { %>
+          <a href="<%= s.url %>" target="_blank" rel="noopener" title="<%= s.platform %>" style="color:<%= s.warna %>">
+            <i class="<%= s.ikon %>"></i>
+          </a>
+          <% }); %>
+        <% } else { %>
         <a href="#"><i class="fab fa-instagram"></i></a>
         <a href="#"><i class="fab fa-youtube"></i></a>
         <a href="#"><i class="fab fa-whatsapp"></i></a>
+        <% } %>
       </div>
     </div>
     <div class="footer-links">

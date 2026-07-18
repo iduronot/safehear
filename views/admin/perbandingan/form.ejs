@@ -1,0 +1,155 @@
+<%
+  title = row ? 'Edit APD' : 'Tambah APD';
+  activePage = 'perbandingan';
+  const action = row ? `/admin/perbandingan/edit/${row.id}` : '/admin/perbandingan/tambah';
+  const v = row || {};
+  const curIkon = v.ikon || 'fas fa-shield-halved';
+  const curWarna = v.warna || '#3b82f6';
+
+  const iconOptions = [
+    { cls: 'fas fa-shield-halved',   label: 'Pelindung' },
+    { cls: 'fas fa-headphones',      label: 'Earmuff' },
+    { cls: 'fas fa-droplet',         label: 'Silikon' },
+    { cls: 'fas fa-circle-notch',    label: 'Foam' },
+    { cls: 'fas fa-ear-listen',      label: 'Telinga' },
+    { cls: 'fas fa-cotton-bureau',   label: 'Kapas' },
+    { cls: 'fas fa-circle-dot',      label: 'Titik' },
+    { cls: 'fas fa-star',            label: 'Bintang' },
+    { cls: 'fas fa-check-circle',    label: 'Centang' },
+    { cls: 'fas fa-bolt',            label: 'Kilat' },
+    { cls: 'fas fa-fire',            label: 'Api' },
+    { cls: 'fas fa-leaf',            label: 'Daun' },
+  ];
+
+  const iconGrid = iconOptions.map(ic => `
+    <div class="icon-pick ${curIkon===ic.cls?'selected':''}" data-cls="${ic.cls}" title="${ic.label}" onclick="pickIcon('${ic.cls}',this)">
+      <i class="${ic.cls}"></i><span>${ic.label}</span>
+    </div>`).join('');
+
+  body = `
+<style>
+.icon-picker-wrap{border:1px solid #e2e8f0;border-radius:10px;padding:14px;background:#f8fafc}
+.icon-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.icon-pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:.15s;font-size:.68rem;color:#64748b;text-align:center;background:#fff}
+.icon-pick i{font-size:1.25rem;color:#475569}
+.icon-pick:hover{border-color:#93c5fd;background:#eff6ff;color:#2563eb}
+.icon-pick:hover i{color:#2563eb}
+.icon-pick.selected{border-color:#2563eb;background:#dbeafe;color:#1d4ed8}
+.icon-pick.selected i{color:#1d4ed8}
+.icon-preview-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+.icon-preview-row i{font-size:1.6rem;color:#2563eb;width:32px;text-align:center}
+</style>
+
+<div class="page-header">
+  <div><h1>${title}</h1></div>
+  <a href="/admin/perbandingan" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Kembali</a>
+</div>
+
+<div class="form-card">
+  <form action="${action}" method="POST">
+    <div class="form-row">
+      <div class="form-group" style="flex:2">
+        <label>Nama APD <span class="req">*</span></label>
+        <input type="text" name="nama" value="${v.nama||''}" required placeholder="Earplug Foam">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>Warna</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="color" name="warna" id="warnaInput" value="${curWarna}" style="width:48px;height:38px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;padding:2px">
+          <span id="warnaHex" style="font-family:monospace;font-size:.85rem;color:#374151">${curWarna}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Subtitle</label>
+      <input type="text" name="subtitle" value="${v.subtitle||''}" placeholder="Roll-Down / Sekali Pakai">
+    </div>
+
+    <div class="form-group">
+      <label>Deskripsi</label>
+      <textarea name="deskripsi" rows="3" placeholder="Penjelasan singkat tentang jenis APD ini...">${v.deskripsi||''}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>NRR Min (dB)</label>
+        <input type="number" name="nrr_min" value="${v.nrr_min||0}" min="0">
+      </div>
+      <div class="form-group">
+        <label>NRR Max (dB)</label>
+        <input type="number" name="nrr_max" value="${v.nrr_max||0}" min="0">
+      </div>
+      <div class="form-group">
+        <label>Peringkat Efektivitas</label>
+        <input type="number" name="peringkat" value="${v.peringkat||0}" min="0" placeholder="1=terbaik, 0=tidak ditampilkan">
+      </div>
+      <div class="form-group">
+        <label>Urutan Tampil</label>
+        <input type="number" name="urutan" value="${v.urutan||0}" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Material</label>
+      <input type="text" name="material" value="${v.material||''}" placeholder="Polyurethane foam">
+    </div>
+
+    <div class="form-group">
+      <label>Cara Penggunaan</label>
+      <input type="text" name="cara_penggunaan" value="${v.cara_penggunaan||''}" placeholder="Digulung, dimasukkan ke liang telinga...">
+    </div>
+
+    <div class="form-group">
+      <label class="checkbox-label">
+        <input type="checkbox" name="dapat_berulang" ${v.dapat_berulang?'checked':''}>
+        <span>Dapat Digunakan Berulang (Reusable)</span>
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label>Kelebihan <small style="color:#64748b;font-weight:400">(satu per baris)</small></label>
+      <textarea name="kelebihan" rows="4" placeholder="NRR paling tinggi&#10;Menyegel liang telinga dengan baik&#10;Biaya ekonomis">${v.kelebihan||''}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Kekurangan <small style="color:#64748b;font-weight:400">(satu per baris)</small></label>
+      <textarea name="kekurangan" rows="4" placeholder="Memerlukan teknik menggulung&#10;Sekali pakai">${v.kekurangan||''}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Ikon</label>
+      <input type="hidden" name="ikon" id="ikonInput" value="${curIkon}">
+      <div class="icon-picker-wrap">
+        <div class="icon-preview-row">
+          <i id="ikonPreview" class="${curIkon}" style="color:${curWarna}"></i>
+          <span id="ikonClass" style="font-family:monospace;font-size:.85rem;color:#374151">${curIkon}</span>
+        </div>
+        <div class="icon-picker-grid">${iconGrid}</div>
+      </div>
+    </div>
+
+    ${row ? `<div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" ${v.is_active?'checked':''}><span>Aktif (tampil di halaman publik)</span></label></div>` : ''}
+
+    <div class="form-actions">
+      <a href="/admin/perbandingan" class="btn btn-outline">Batal</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function pickIcon(cls, el) {
+  document.getElementById('ikonInput').value = cls;
+  document.getElementById('ikonPreview').className = cls;
+  document.getElementById('ikonClass').textContent = cls;
+  document.querySelectorAll('.icon-pick').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+document.getElementById('warnaInput').addEventListener('input', function() {
+  document.getElementById('warnaHex').textContent = this.value;
+  document.getElementById('ikonPreview').style.color = this.value;
+});
+</script>`;
+%>
+<%- include('../partials/layout') %>

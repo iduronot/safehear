@@ -1,0 +1,55 @@
+<%
+  title = 'Perbandingan APD';
+  activePage = 'perbandingan';
+
+  const rows = list.map(r => `
+  <tr>
+    <td>
+      <div style="width:36px;height:36px;border-radius:50%;background:${r.warna}22;display:flex;align-items:center;justify-content:center">
+        <i class="${r.ikon}" style="color:${r.warna};font-size:1.1rem"></i>
+      </div>
+    </td>
+    <td>
+      <strong>${r.nama}</strong>
+      ${r.subtitle ? `<br><small style="color:#64748b">${r.subtitle}</small>` : ''}
+    </td>
+    <td style="text-align:center;font-weight:800;color:${r.warna}">${r.nrr_min}–${r.nrr_max} dB</td>
+    <td style="text-align:center">${r.dapat_berulang
+      ? '<span style="color:#16a34a;font-weight:700"><i class="fas fa-check"></i> Ya</span>'
+      : '<span style="color:#ef4444;font-weight:700"><i class="fas fa-times"></i> Tidak</span>'}</td>
+    <td style="text-align:center">${r.peringkat > 0 ? `<span style="font-weight:800;color:${r.warna}">#${r.peringkat}</span>` : '—'}</td>
+    <td style="text-align:center">${r.urutan}</td>
+    <td><span class="badge ${r.is_active?'badge-green':'badge-gray'}">${r.is_active?'Aktif':'Off'}</span></td>
+    <td>
+      <div class="table-actions">
+        <a href="/admin/perbandingan/edit/${r.id}" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
+        <form action="/admin/perbandingan/hapus/${r.id}" method="POST" onsubmit="return confirm('Hapus ${r.nama}?')">
+          <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+        </form>
+      </div>
+    </td>
+  </tr>`).join('');
+
+  body = `
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-scale-balanced"></i> Perbandingan APD</h1>
+    <p>Data ditampilkan di halaman publik <a href="/perbandingan" target="_blank" style="color:#2563eb">/perbandingan</a></p>
+  </div>
+  <a href="/admin/perbandingan/tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah APD</a>
+</div>
+
+${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div>` : ''}
+
+<div class="table-card">
+  <table class="admin-table">
+    <thead>
+      <tr><th>Ikon</th><th>Nama</th><th>NRR</th><th>Reusable</th><th>Peringkat</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+      ${rows || '<tr><td colspan="8" class="empty">Belum ada data</td></tr>'}
+    </tbody>
+  </table>
+</div>`;
+%>
+<%- include('../partials/layout') %>

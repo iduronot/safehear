@@ -3,16 +3,62 @@
   activePage = 'survei';
   const total = pertanyaan.length;
 
+  // Domain labels berdasarkan urutan soal (untuk kuesioner APD standar 40 soal)
+  const domainMap = {
+    1:  { label: 'Kepatuhan Umum', icon: 'fas fa-shield-halved', dari: 1,  sampai: 5  },
+    6:  { label: 'Kepatuhan dalam Prosedur Penggunaan APD', icon: 'fas fa-list-check', dari: 6,  sampai: 10 },
+    11: { label: 'Kepatuhan pada Situasi Khusus', icon: 'fas fa-triangle-exclamation', dari: 11, sampai: 15 },
+    16: { label: 'Kepatuhan pada Kebijakan Perusahaan', icon: 'fas fa-building', dari: 16, sampai: 20 },
+    21: { label: 'Kepatuhan Berdasarkan Motivasi Pribadi', icon: 'fas fa-heart-pulse', dari: 21, sampai: 25 },
+    26: { label: 'Kepatuhan Terhadap Lingkungan Kerja', icon: 'fas fa-people-group', dari: 26, sampai: 30 },
+    31: { label: 'Kepatuhan Berdasarkan Pengalaman Pribadi', icon: 'fas fa-user-clock', dari: 31, sampai: 35 },
+    36: { label: 'Kepatuhan Berdasarkan Pelatihan', icon: 'fas fa-graduation-cap', dari: 36, sampai: 40 },
+  };
+
+  // Deteksi apakah ini kuesioner APD standar (semua pertanyaan berurutan 1-40)
+  const isLikert5 = pertanyaan.length > 0 &&
+    pertanyaan.every(p => (opsiAll[p.id]||[]).length === 5 && p.tipe === 'radio');
+
   let pertanyaanHtml = '';
   pertanyaan.forEach((p, i) => {
     const opsi = opsiAll[p.id] || [];
-    let inputHtml = '';
+    const nomor = i + 1;
 
-    if (p.tipe === 'radio') {
+    // Cek apakah perlu domain header
+    let domainHeader = '';
+    if (domainMap[p.urutan]) {
+      const d = domainMap[p.urutan];
+      domainHeader = `
+    <div style="display:flex;align-items:center;gap:12px;margin:${i===0?'0':'32px'} 0 16px">
+      <div style="width:36px;height:36px;border-radius:10px;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="${d.icon}" style="font-size:.9rem"></i>
+      </div>
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em">Domain ${Object.keys(domainMap).indexOf(String(p.urutan))+1} · Soal ${d.dari}–${d.sampai}</div>
+        <div style="font-size:.92rem;font-weight:700;color:#111827">${d.label}</div>
+      </div>
+    </div>`;
+    }
+
+    let inputHtml = '';
+    if (p.tipe === 'radio' && isLikert5) {
+      // Layout horizontal compact untuk Likert 1-5
+      inputHtml = `
+      <div class="likert-row" id="likert_${p.id}">
+        ${opsi.map(o => `
+        <label class="likert-opsi" for="q${p.id}_${o.id}">
+          <input type="radio" name="q_${p.id}" id="q${p.id}_${o.id}" value="${o.teks}" onchange="onLikertChange(${p.id})">
+          <div class="likert-box">
+            <div class="likert-val">${o.nilai||o.urutan}</div>
+            <div class="likert-lbl">${o.teks}</div>
+          </div>
+        </label>`).join('')}
+      </div>`;
+    } else if (p.tipe === 'radio') {
       inputHtml = `<div class="opsi-list">
         ${opsi.map(o => `
         <div class="opsi-item">
-          <input type="radio" name="q_${p.id}" id="q${p.id}_${o.id}" value="${o.teks}" required>
+          <input type="radio" name="q_${p.id}" id="q${p.id}_${o.id}" value="${o.teks}">
           <label for="q${p.id}_${o.id}">${o.teks}</label>
         </div>`).join('')}
       </div>`;
@@ -33,26 +79,68 @@
     }
 
     pertanyaanHtml += `
-    <div class="pertanyaan-block" id="blok_${p.id}">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-        <span class="pertanyaan-num">Pertanyaan ${i+1} dari ${total}</span>
-        <span id="status_${p.id}" style="display:none;font-size:.72rem;font-weight:700;color:#16a34a"><i class="fas fa-check-circle"></i> Terjawab</span>
+    ${domainHeader}
+    <div class="pertanyaan-block" id="blok_${p.id}" style="margin-bottom:16px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 18px;transition:border-color .15s">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:.7rem;font-weight:700;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:20px">Pernyataan ${nomor}</span>
+        <span id="status_${p.id}" style="display:none;font-size:.7rem;font-weight:700;color:#16a34a"><i class="fas fa-check-circle"></i> Terjawab</span>
       </div>
-      <div class="pertanyaan-teks">${p.pertanyaan}</div>
+      <div style="font-size:.92rem;font-weight:500;color:#1e293b;margin-bottom:12px;line-height:1.5">${p.pertanyaan}</div>
       ${inputHtml}
     </div>`;
   });
 
   body = `
+<style>
+.likert-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.likert-opsi {
+  flex: 1;
+  min-width: 70px;
+  cursor: pointer;
+}
+.likert-opsi input[type=radio] { display: none; }
+.likert-box {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+  background: #fff;
+  transition: all .12s;
+  height: 100%;
+}
+.likert-opsi:hover .likert-box { border-color: #93c5fd; background: #f0f7ff; }
+.likert-opsi input:checked + .likert-box {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.likert-val {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #2563eb;
+  margin-bottom: 4px;
+}
+.likert-opsi input:checked + .likert-box .likert-val { color: #1d4ed8; }
+.likert-lbl {
+  font-size: .65rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+}
+.pertanyaan-block.terjawab { border-color: #86efac !important; background: #f0fdf4 !important; }
+</style>
+
 <!-- Info periode -->
-<div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:14px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:14px;padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
   <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">
     <i class="fas fa-calendar-check"></i>
   </div>
   <div style="flex:1;min-width:0">
     <div style="font-size:1rem;font-weight:700;color:#fff">${periode.nama}</div>
     <div style="font-size:.82rem;color:rgba(255,255,255,.7);margin-top:3px">
-      <i class="fas fa-calendar-range" style="font-size:.75rem"></i>
       ${new Date(periode.tanggal_mulai).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})} —
       ${new Date(periode.tanggal_selesai).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})}
     </div>
@@ -65,9 +153,25 @@
   </div>
 </div>
 
+${isLikert5 ? `
+<!-- Petunjuk Likert -->
+<div style="background:#f0f7ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px 18px;margin-bottom:16px">
+  <div style="font-size:.78rem;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">
+    <i class="fas fa-circle-info"></i> Petunjuk Pengisian
+  </div>
+  <p style="font-size:.84rem;color:#1e3a5f;margin-bottom:10px">Berikan penilaian <strong>seberapa sering</strong> Anda melakukan pernyataan berikut dengan memilih angka yang sesuai:</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    ${[['1','Tidak Pernah','#ef4444','#fef2f2'],['2','Jarang','#f97316','#fff7ed'],['3','Kadang-kadang','#eab308','#fefce8'],['4','Sering','#22c55e','#f0fdf4'],['5','Selalu','#16a34a','#dcfce7']].map(([n,l,c,bg]) =>
+      `<div style="background:${bg};border:1.5px solid ${c}33;border-radius:8px;padding:6px 12px;text-align:center;flex:1;min-width:70px">
+        <div style="font-size:1rem;font-weight:800;color:${c}">${n}</div>
+        <div style="font-size:.68rem;font-weight:600;color:${c};line-height:1.2">${l}</div>
+      </div>`).join('')}
+  </div>
+</div>` : ''}
+
 <div style="background:#fef9c3;border:1.5px solid #fde68a;border-radius:10px;padding:12px 18px;margin-bottom:20px;font-size:.85rem;color:#92400e;display:flex;align-items:center;gap:10px">
-  <i class="fas fa-circle-info" style="font-size:1rem;flex-shrink:0"></i>
-  <span>Jawaban Anda <strong>tidak dapat diubah</strong> setelah dikirim. Pastikan semua jawaban sudah benar sebelum menekan tombol <strong>Kirim Survei</strong>.</span>
+  <i class="fas fa-circle-exclamation" style="font-size:1rem;flex-shrink:0"></i>
+  <span>Jawaban <strong>tidak dapat diubah</strong> setelah dikirim. Pastikan semua jawaban sudah benar.</span>
 </div>
 
 ${pertanyaan.length === 0 ? `
@@ -77,15 +181,15 @@ ${pertanyaan.length === 0 ? `
 </div>` : `
 <form action="/pekerja/survei/${periode.id}" method="POST" id="surveiForm">
   <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <span style="font-size:.85rem;color:#6b7280">${total} pertanyaan</span>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span style="font-size:.85rem;color:#6b7280">${total} pernyataan</span>
       <span id="progressTxt" style="font-size:.85rem;font-weight:600;color:#2563eb">0 / ${total} terjawab</span>
     </div>
-    <div class="survei-progress"><div class="survei-progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="survei-progress" style="margin-bottom:20px"><div class="survei-progress-bar" id="progressBar" style="width:0%"></div></div>
 
     ${pertanyaanHtml}
 
-    <div style="padding-top:20px;border-top:1px solid #e5e7eb;display:flex;gap:12px;justify-content:flex-end;align-items:center;flex-wrap:wrap">
+    <div style="padding-top:20px;border-top:1px solid #e5e7eb;display:flex;gap:12px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px">
       <a href="/pekerja/survei" class="btn btn-gray">Batal</a>
       <button type="button" id="btnKirim" onclick="bukaKonfirmasi()" class="btn btn-green btn-lg" disabled
         style="opacity:.5;cursor:not-allowed">
@@ -95,7 +199,7 @@ ${pertanyaan.length === 0 ? `
   </div>
 </form>
 
-<!-- ── Modal Konfirmasi Final ── -->
+<!-- Modal Konfirmasi -->
 <div id="modalOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px">
   <div style="background:#fff;border-radius:16px;padding:32px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)">
     <div style="text-align:center;margin-bottom:20px">
@@ -122,6 +226,14 @@ ${pertanyaan.length === 0 ? `
 
 <script>
 const total = ${total};
+
+function onLikertChange(pertId) {
+  tandaiTerjawab(pertId);
+  // Highlight card
+  const blok = document.getElementById('blok_' + pertId);
+  if (blok) blok.classList.add('terjawab');
+  updateProgress();
+}
 
 function pilihSkala(pertId, val, btn) {
   document.querySelectorAll('[data-scale-id="'+pertId+'"]').forEach(b => b.classList.remove('active'));
@@ -164,8 +276,7 @@ function updateProgress() {
 }
 
 function bukaKonfirmasi() {
-  const overlay = document.getElementById('modalOverlay');
-  overlay.style.display = 'flex';
+  document.getElementById('modalOverlay').style.display = 'flex';
 }
 function tutupKonfirmasi() {
   document.getElementById('modalOverlay').style.display = 'none';
@@ -174,23 +285,11 @@ function kirimFinal() {
   document.getElementById('surveiForm').submit();
 }
 
-// Tutup modal jika klik di luar
 document.getElementById('modalOverlay') && document.getElementById('modalOverlay').addEventListener('click', function(e) {
   if (e.target === this) tutupKonfirmasi();
 });
 
-document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
-  const name = r.getAttribute('name');
-  const pertId = name.replace('q_','');
-  tandaiTerjawab(pertId);
-  updateProgress();
-}));
-document.querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => {
-  const name = t.getAttribute('name');
-  const pertId = name.replace('q_','');
-  if (t.value.trim()) tandaiTerjawab(pertId);
-  updateProgress();
-}));
+// Radio biasa (non-likert)
 document.querySelectorAll('.opsi-item').forEach(item => {
   item.addEventListener('click', () => {
     const radio = item.querySelector('input[type=radio]');
@@ -204,6 +303,11 @@ document.querySelectorAll('.opsi-item').forEach(item => {
     }
   });
 });
+document.querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => {
+  const pertId = t.getAttribute('name').replace('q_','');
+  if (t.value.trim()) tandaiTerjawab(pertId);
+  updateProgress();
+}));
 </script>
 `;
 %>

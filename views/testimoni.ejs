@@ -66,6 +66,10 @@
           </div>
           <input type="hidden" id="testiRating" value="5">
         </div>
+        <!-- Honeypot: disembunyikan dari pengguna, bot biasanya mengisi ini -->
+        <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;overflow:hidden" aria-hidden="true">
+          <input type="text" id="testiWebsite" name="website" tabindex="-1" autocomplete="off">
+        </div>
         <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Kirim Testimoni</button>
         <div id="testiSuccess" style="display:none" class="testi-sent-msg">
           <i class="fas fa-circle-check"></i> Terima kasih! Testimoni Anda sedang dalam review.
@@ -98,10 +102,38 @@ document.querySelectorAll('#starRating span').forEach(star => {
     });
   });
 });
-function submitTesti(e) {
+async function submitTesti(e) {
   e.preventDefault();
-  document.getElementById('testiSuccess').style.display = 'flex';
-  e.target.reset();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+  try {
+    const res = await fetch('/testimoni', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nama: document.getElementById('testiName').value,
+        jabatan: document.getElementById('testiRole').value,
+        perusahaan: document.getElementById('testiCompany').value,
+        pesan: document.getElementById('testiMsg').value,
+        rating: document.getElementById('testiRating').value,
+        website: document.getElementById('testiWebsite').value,
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById('testiSuccess').style.display = 'flex';
+      e.target.reset();
+      selectedRating = 5;
+      document.querySelectorAll('#starRating span').forEach((s,i) => s.style.color = i < 5 ? '#eab308' : '#d1d5db');
+    } else {
+      alert(data.msg || 'Gagal mengirim testimoni.');
+    }
+  } catch {
+    alert('Terjadi kesalahan. Coba lagi.');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Testimoni';
 }
 </script>
 
