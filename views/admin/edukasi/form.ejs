@@ -52,7 +52,7 @@ ${flash && flash.msg ? `<div class="alert alert-${flash.type}">${flash.msg}</div
       <div class="form-group">
         <label>Kategori</label>
         <select name="kategori">
-          ${['Umum','APD','Kebisingan','Kebakaran','Ergonomi','P3K','Prosedur Kerja'].map(k =>
+          ${['Umum','APD','Kebisingan','Kebakaran','Ergonomi','P3K','Prosedur Kerja','Testimoni'].map(k =>
             `<option value="${k}" ${(v.kategori||'Umum')===k?'selected':''}>${k}</option>`
           ).join('')}
         </select>
