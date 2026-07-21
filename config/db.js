@@ -11,4 +11,9 @@ const pool = mysql.createPool({
   timezone: '+07:00'
 });
 
+// Set timezone WIB pada setiap koneksi fisik baru ke MySQL
+pool.pool.on('connection', (connection) => {
+  connection.query("SET time_zone = '+07:00'");
+});
+
 module.exports = pool;
